@@ -1,0 +1,27 @@
+# FreeSynergy actor kinds - who can act, as one graph
+
+**A building block that puts the kinds of actors together and refuses the ones that contradict themselves.**
+
+A kind (a human, an AI, a group, a legal form) says only how it differs from the kinds it extends. This library takes these objects and merges each with its parents, once. It is not a program, it holds no data and it defines no kind. The contract it builds against is the crate `fs-actor-kinds`.
+
+## What it can do today
+
+- Every ancestor once, in the order of declaration, depth first.
+- A kind that grants and never has the same ability is refused, with both paths.
+- Parents that disagree on home or ActivityStreams 2.0 type are refused unless the kind declares its own.
+- Cycles, unknown or refused parents and kinds without a home are refused; the other kinds are still built.
+- The graph of the built kinds, to draw.
+
+## What is not there yet
+
+- The filter and the directory behind the contract's `KindDirectory`, and the change of kind.
+- The base kinds and the legal forms of any country.
+- Nothing is published; no version is tagged.
+
+## Written with an AI
+
+The code of this library is written with an AI (Claude); the commits name it.
+
+## For developers
+
+Licence: MIT OR Apache-2.0.
