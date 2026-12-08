@@ -2,21 +2,15 @@
 
 mod common;
 
-use common::{Sample, Someone, ability, command, kind, top};
-use fs_actor_kinds::conformance::{check_directory, check_kind, check_try_step};
-use fs_actor_kinds::{
-    ActorKindKey, As2Actor, Extends, Held, Home, KindDirectory, KindGraph, KindRuling,
-    ResolvedKind, Step, TrackKey,
-};
+use common::{Sample, Someone, ability, command, kind, registry, top};
+use fs_actor_kinds::{ActorKindKey, As2Actor, Extends, Home, KindDirectory, Step, TrackKey};
+use fs_kernel_decision::{Answer, Ruling};
 use fs_kernel_registry::Refused;
-use fs_lib_actor_kinds::{Built, KindRegistry, Refusal, ResolvedKinds};
+use fs_lib_actor_kinds::{Built, Refusal};
 use fs_types::contract_name::CheckedName;
 
 fn build(kinds: &[Sample]) -> Built {
-    let mut registry = KindRegistry::new();
-    registry
-        .register(Box::new(Sample::new(top(), &[])))
-        .expect("free key");
+    let mut registry = registry();
     for one in kinds {
         registry.register(Box::new(one.clone())).expect("free key");
     }
@@ -61,16 +55,15 @@ fn diamond_has_each_ancestor_once_in_declaration_order_depth_first() {
     );
     assert_eq!(join.home(), Some(Home::Person));
     assert_eq!(join.as2_type(), Some(As2Actor::Person));
-    assert_eq!(join.has(&ability("can-be-member")), Held::Yes);
-    assert_eq!(join.has(&ability("can-sign")), Held::Yes);
-    assert_eq!(join.has(&ability("can-be-admin")), Held::No);
+    assert_eq!(join.has(&ability("can-be-member")), Answer::Yes);
+    assert_eq!(join.has(&ability("can-sign")), Answer::Yes);
+    assert_eq!(join.has(&ability("can-be-admin")), Answer::No);
     let track = TrackKey::parse("registration").expect("sample key");
-    assert_eq!(join.holds_track(&track), Held::Yes);
-    let KindRuling::No(lacking) = join.try_step(&Someone(kind("join")), &Step::of(command()))
-    else {
+    assert_eq!(join.holds_track(&track), Answer::Yes);
+    let Ruling::No(lacking) = join.try_step(&Someone(kind("join")), &Step::of(command())) else {
         panic!("the rules of the parents are asked");
     };
-    let lacking: Vec<&str> = lacking.iter().map(|m| m.text().as_str()).collect();
+    let lacking: Vec<&str> = lacking.iter().map(|m| m.code().as_str()).collect();
     assert_eq!(lacking, ["lack.join", "lack.left", "lack.base"]);
 }
 
@@ -225,10 +218,7 @@ fn broken_declarations_are_refused() {
         [Refusal::ParentRefused(kind("wrong"))]
     );
 
-    let mut registry = KindRegistry::new();
-    registry
-        .register(Box::new(Sample::new(top(), &[])))
-        .expect("free key");
+    let mut registry = registry();
     assert!(matches!(
         registry.register(Box::new(Sample::new(top(), &[]))),
         Err(Refused::Taken(_))
@@ -265,35 +255,4 @@ fn graph_has_the_built_kinds_and_their_direct_parents() {
             edge("right", kind("base")),
         ]
     );
-}
-
-/// The kit asks a directory; the library's own comes with the next package.
-struct Asked(ResolvedKinds);
-
-impl KindDirectory for Asked {
-    fn resolve(&self, kind: &ActorKindKey) -> Option<&ResolvedKind> {
-        self.0.resolve(kind)
-    }
-
-    fn graph(&self) -> KindGraph {
-        self.0.graph()
-    }
-}
-
-#[test]
-fn the_contract_kit_passes() {
-    for one in &diamond() {
-        assert_eq!(check_kind(one), []);
-    }
-    let directory = Asked(build(&diamond()).into_kinds());
-    let known = directory.graph().nodes;
-    assert_eq!(
-        check_directory(&directory, &known, &kind("nobody"), &ability("can-sign")),
-        []
-    );
-    for key in &known {
-        let built = directory.resolve(key).expect("in the graph");
-        let faults = check_try_step(built, &Someone(key.clone()), &Step::of(command()));
-        assert_eq!(faults, []);
-    }
 }

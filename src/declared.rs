@@ -4,8 +4,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use fs_actor_kinds::{AbilityKey, ActorKind, ActorKindKey, ResolvedKind, Says};
+use fs_actor_kinds::{AbilityKey, AbilitySays, ActorKind, ActorKindKey, ResolvedKind, Says};
 
+use crate::abilities::Abilities;
 use crate::{KindPath, Refusal};
 
 /// What is built so far.
@@ -16,12 +17,14 @@ pub(crate) type All<'a> = BTreeMap<ActorKindKey, Declared<'a>>;
 
 /// A kind and its parents, read once: each parent once, in the order of declaration.
 pub(crate) struct Declared<'a> {
+    /// Read once: the kind is built and found under this key and no other.
+    key: ActorKindKey,
     kind: &'a dyn ActorKind,
     parents: Vec<ActorKindKey>,
 }
 
 impl<'a> Declared<'a> {
-    pub(crate) fn of(kind: &'a dyn ActorKind) -> Self {
+    pub(crate) fn of(key: ActorKindKey, kind: &'a dyn ActorKind) -> Self {
         let mut seen = BTreeSet::new();
         let parents = kind
             .extends()
@@ -29,7 +32,7 @@ impl<'a> Declared<'a> {
             .filter(|parent| seen.insert(*parent))
             .cloned()
             .collect();
-        Self { kind, parents }
+        Self { key, kind, parents }
     }
 
     pub(crate) fn parents(&self) -> &[ActorKindKey] {
@@ -37,9 +40,26 @@ impl<'a> Declared<'a> {
     }
 
     /// The kind merged with its parents, all of which are in `done`; or everything that is wrong with it.
-    pub(crate) fn merge(&self, all: &All, done: &Done) -> Result<ResolvedKind, Vec<Refusal>> {
-        let key = self.kind.kind_key();
-        let mut reasons = Vec::new();
+    pub(crate) fn merge(
+        &self,
+        all: &All,
+        done: &Done,
+        abilities: &Abilities,
+    ) -> Result<ResolvedKind, Vec<Refusal>> {
+        let key = &self.key;
+        // Its own lines only: a parent that names an unknown ability is refused itself. Granted or never: a mistyped
+        // never would otherwise forbid nothing.
+        let unknown: BTreeSet<&AbilityKey> = self
+            .kind
+            .abilities()
+            .iter()
+            .map(AbilitySays::ability)
+            .filter(|ability| abilities.known(ability).is_none())
+            .collect();
+        let mut reasons: Vec<Refusal> = unknown
+            .into_iter()
+            .map(|ability| Refusal::UnknownAbility(ability.clone()))
+            .collect();
         if key == &ActorKindKey::top() {
             if !self.parents.is_empty() {
                 reasons.push(Refusal::TopExtends);
@@ -141,7 +161,7 @@ impl<'a> Declared<'a> {
 
     /// The way from this kind to `target`, which is the kind itself or one of its ancestors.
     fn path_to(&self, target: &ActorKindKey, all: &All, done: &Done) -> KindPath {
-        let mut way = vec![self.kind.kind_key().clone()];
+        let mut way = vec![self.key.clone()];
         let mut here = self;
         while way.last() != Some(target) {
             let next = here.parents.iter().find(|parent| {
@@ -168,7 +188,7 @@ fn said(line: &[&Declared], says: Says) -> BTreeMap<AbilityKey, ActorKindKey> {
             if one.says() == says {
                 found
                     .entry(one.ability().clone())
-                    .or_insert_with(|| declared.kind.kind_key().clone());
+                    .or_insert_with(|| declared.key.clone());
             }
         }
     }

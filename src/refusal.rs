@@ -50,6 +50,8 @@ pub enum Refusal {
     ParentRefused(ActorKindKey),
     /// It extends itself, over this way (it starts and ends with the kind).
     Cycle(KindPath),
+    /// It names an ability nobody registered (or one registered under another key).
+    UnknownAbility(AbilityKey),
     /// An ability is both granted and never had.
     Conflict {
         /// The ability.
@@ -75,6 +77,7 @@ impl fmt::Display for Refusal {
             Self::TopExtends => f.write_str("kind-top-extends"),
             Self::UnknownParent(parent) => write!(f, "kind-unknown-parent: {parent}"),
             Self::ParentRefused(parent) => write!(f, "kind-parent-refused: {parent}"),
+            Self::UnknownAbility(ability) => write!(f, "kind-unknown-ability: {ability}"),
             Self::Cycle(way) => write!(f, "kind-cycle: {way}"),
             Self::Conflict {
                 ability,

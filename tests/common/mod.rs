@@ -1,12 +1,17 @@
-//! The sample kinds, rule and actor of the tests.
+//! The sample abilities, kinds, rule and actor of the tests.
+
+#![allow(dead_code)] // each test file uses its own part
 
 use std::sync::Arc;
 
 use fs_actor_kinds::{
-    AbilityKey, AbilitySays, ActorFacts, ActorKind, ActorKindKey, As2Actor, Home, KindRule,
-    KindRuling, Lacking, MemberCount, Missing, StateHeld, Step, TextKey, TrackKey,
+    Ability, AbilityKey, AbilitySays, ActorFacts, ActorKind, ActorKindKey, As2Actor, Binding,
+    Consequence, Home, KindRule, KindRuling, Lacking, MemberCount, Missing, StateHeld, Step,
+    TextKey, TrackKey, Warnings,
 };
+use fs_kernel_decision::{ReasonCode, Ruling};
 use fs_kernel_registry::Keyed;
+use fs_lib_actor_kinds::KindRegistry;
 use fs_types::contract_name::{CheckedName, CommandKey};
 
 pub fn kind(name: &str) -> ActorKindKey {
@@ -25,16 +30,58 @@ pub fn command() -> CommandKey {
     CommandKey::parse("actor.kind.enter").expect("sample key")
 }
 
-struct Lacks(CommandKey, TextKey);
+/// The abilities the sample kinds speak about; `is-*` are fixed.
+pub const ABILITIES: [(&str, Binding); 7] = [
+    ("is-human", Binding::Fixed),
+    ("is-ai", Binding::Fixed),
+    ("is-machine", Binding::Fixed),
+    ("can-be-member", Binding::Changeable),
+    ("can-sign", Binding::Changeable),
+    ("can-be-admin", Binding::Changeable),
+    ("has-members", Binding::Changeable),
+];
 
-impl KindRule for Lacks {
+pub struct Can(pub AbilityKey, pub Binding);
+
+impl Keyed for Can {
+    fn key(&self) -> &str {
+        self.0.as_str()
+    }
+}
+
+impl Ability for Can {
+    fn ability_key(&self) -> &AbilityKey {
+        &self.0
+    }
+
+    fn label(&self) -> TextKey {
+        TextKey::parse("ability.sample").expect("sample key")
+    }
+
+    fn binding(&self) -> Binding {
+        self.1
+    }
+}
+
+pub struct Says(pub CommandKey, pub KindRuling);
+
+impl KindRule for Says {
     fn command(&self) -> &CommandKey {
         &self.0
     }
 
     fn check(&self, _: &dyn ActorFacts, _: &Step) -> KindRuling {
-        KindRuling::No(Lacking::of(Missing::named(self.1.clone())))
+        self.1.clone()
     }
+}
+
+pub fn no(code: &'static str) -> KindRuling {
+    Ruling::No(Lacking::of(Missing::named(ReasonCode::fixed(code))))
+}
+
+pub fn warn(text: &str) -> KindRuling {
+    let consequence = Consequence::named(TextKey::parse(text).expect("sample key"));
+    Ruling::Yes(Warnings::default().and(consequence))
 }
 
 #[derive(Clone)]
@@ -46,7 +93,7 @@ pub struct Sample {
     as2: Option<As2Actor>,
     says: Vec<AbilitySays>,
     tracks: Vec<TrackKey>,
-    rule: Option<TextKey>,
+    rule: Option<KindRuling>,
 }
 
 impl Sample {
@@ -89,8 +136,12 @@ impl Sample {
         self
     }
 
-    pub fn rule(mut self, lacking: &str) -> Self {
-        self.rule = Some(TextKey::parse(lacking).expect("sample key"));
+    pub fn rule(self, lacking: &'static str) -> Self {
+        self.ruling(no(lacking))
+    }
+
+    pub fn ruling(mut self, says: KindRuling) -> Self {
+        self.rule = Some(says);
         self
     }
 }
@@ -133,7 +184,7 @@ impl ActorKind for Sample {
     fn rules(&self) -> Vec<Arc<dyn KindRule>> {
         self.rule
             .iter()
-            .map(|text| Arc::new(Lacks(command(), text.clone())) as Arc<dyn KindRule>)
+            .map(|says| Arc::new(Says(command(), says.clone())) as Arc<dyn KindRule>)
             .collect()
     }
 }
@@ -152,4 +203,18 @@ impl ActorFacts for Someone {
     fn member_count(&self) -> Option<MemberCount> {
         None
     }
+}
+
+/// The sample abilities and the top kind.
+pub fn registry() -> KindRegistry {
+    let mut registry = KindRegistry::new();
+    for (name, binding) in ABILITIES {
+        registry
+            .register_ability(Box::new(Can(ability(name), binding)))
+            .expect("free key");
+    }
+    registry
+        .register(Box::new(Sample::new(top(), &[])))
+        .expect("free key");
+    registry
 }

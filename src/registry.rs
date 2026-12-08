@@ -1,24 +1,26 @@
 //! Taking the kinds and building them.
 //!
-//! Pattern: Registry + Builder - kinds are registered, then built once.
+//! Pattern: Registry + Builder - abilities and kinds are registered, then built once.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use fs_actor_kinds::{ActorKind, ActorKindKey, Extends};
+use fs_actor_kinds::{Ability, ActorKind, ActorKindKey, Extends};
 use fs_kernel_registry::{Refused, Registry};
 use fs_types::contract_name::CheckedName;
 
+use crate::abilities::Abilities;
 use crate::declared::{All, Declared, Done};
 use crate::{KindPath, KindRefused, Refusal, ResolvedKinds};
 
-/// Pattern: Registry - the kinds to build; a new kind is one object and one [`KindRegistry::register`].
+/// Pattern: Registry - the abilities and kinds to build; a new one is one object and one registration.
 #[derive(Debug, Default)]
 pub struct KindRegistry {
     kinds: Registry<dyn ActorKind>,
+    abilities: Abilities,
 }
 
 impl KindRegistry {
-    /// No kind yet.
+    /// Nothing registered yet.
     #[must_use]
     pub fn new() -> Self {
         Self::default()
@@ -33,14 +35,23 @@ impl KindRegistry {
         Ok(self)
     }
 
+    /// Adds an ability. A kind may only speak about abilities added here.
+    ///
+    /// # Errors
+    /// [`Refused`]: its key is empty or taken; nothing changed.
+    pub fn register_ability(&mut self, ability: Box<dyn Ability>) -> Result<&mut Self, Refused> {
+        self.abilities.register(ability)?;
+        Ok(self)
+    }
+
     /// Merges every kind with its parents. A kind that cannot be built is left out and listed; the others are built.
-    pub fn build(&self) -> Built {
+    pub fn build(self) -> Built {
         let mut all = All::new();
         let mut mismatched = BTreeSet::new();
         for kind in self.kinds.iter() {
             let key = kind.kind_key().clone();
             if kind.key() == key.as_str() {
-                all.insert(key, Declared::of(kind));
+                all.insert(key.clone(), Declared::of(key, kind));
             } else {
                 mismatched.insert(key);
             }
@@ -79,7 +90,7 @@ impl KindRegistry {
                     })
                     .collect();
                 let merged = if lacking.is_empty() {
-                    declared.merge(&all, &done)
+                    declared.merge(&all, &done, &self.abilities)
                 } else {
                     Err(lacking)
                 };
@@ -114,7 +125,7 @@ impl KindRegistry {
             .collect();
         refused.sort_by(|a, b| a.kind().cmp(b.kind()));
         Built {
-            kinds: ResolvedKinds::new(done, edges),
+            kinds: ResolvedKinds::new(done, edges, self.abilities),
             refused,
         }
     }

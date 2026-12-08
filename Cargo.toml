@@ -1,6 +1,6 @@
 [package]
 name = "fs-lib-actor-kinds"
-description = "Builds the graph of actor kinds from ActorKind objects: parents merged once, contradictions and cycles refused. A plain library: no kind, no storage, no program"
+description = "Builds the graph of actor kinds from ActorKind objects: parents merged once, contradictions and cycles refused. The directory of the contract. A plain library: no kind, no storage, no program"
 version = "0.0.1"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 edition = "2024"
@@ -10,10 +10,13 @@ repository = "https://github.com/FreeSynergy-Net/fs-lib-actor-kinds"
 publish = ["freesynergy"]
 
 [dependencies]
-fs-actor-kinds = { version = "0.6.0", registry = "freesynergy" }
-fs-kernel-registry = { version = "0.6.0", registry = "freesynergy" }
+fs-actor-kinds = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-registry = { version = "0.7.0", registry = "freesynergy" }
 # `CheckedName`: the text of a key.
 fs-types = { version = "0.1.4", registry = "freesynergy" }
 
 [dev-dependencies]
-fs-actor-kinds = { version = "0.6.0", registry = "freesynergy", features = ["conformance"] }
+fs-actor-kinds = { version = "0.7.0", registry = "freesynergy", features = ["conformance"] }
+# Tests read the answers of the decision standard and date a sample state.
+fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
+semver = "1.0.28"

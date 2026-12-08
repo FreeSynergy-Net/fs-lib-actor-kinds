@@ -1,32 +1,50 @@
-//! The built kinds.
+//! The built kinds, behind the contract's directory.
 //!
-//! Pattern: Result Object - read-only once built.
+//! Pattern: Facade - read-only once built; what is ruled from it stands in the contract (`KindRulings`).
 
 use std::collections::BTreeMap;
 
-use fs_actor_kinds::{ActorKindKey, Extends, KindGraph, ResolvedKind};
+use fs_actor_kinds::{
+    Ability, AbilityKey, ActorKindKey, Extends, KindDirectory, KindGraph, ResolvedKind,
+};
 
-/// Pattern: Result Object - every kind that could be built.
+use crate::abilities::Abilities;
+
+/// Pattern: Facade - every kind that could be built and every registered ability, as a [`KindDirectory`]. Questions
+/// about a kind (`has`, `matches`, `change`) come from `fs_actor_kinds::KindRulings`.
 #[derive(Debug)]
 pub struct ResolvedKinds {
     kinds: BTreeMap<ActorKindKey, ResolvedKind>,
     edges: Vec<Extends>,
+    abilities: Abilities,
 }
 
 impl ResolvedKinds {
-    pub(crate) fn new(kinds: BTreeMap<ActorKindKey, ResolvedKind>, edges: Vec<Extends>) -> Self {
-        Self { kinds, edges }
+    pub(crate) fn new(
+        kinds: BTreeMap<ActorKindKey, ResolvedKind>,
+        edges: Vec<Extends>,
+        abilities: Abilities,
+    ) -> Self {
+        Self {
+            kinds,
+            edges,
+            abilities,
+        }
+    }
+}
+
+impl KindDirectory for ResolvedKinds {
+    /// `None` when the kind is unknown or was refused. A kind only ever answers under its own key.
+    fn resolve(&self, kind: &ActorKindKey) -> Option<&ResolvedKind> {
+        self.kinds.get(kind).filter(|found| found.key() == kind)
     }
 
-    /// The kind `kind`; `None` when it is unknown or was refused.
-    #[must_use]
-    pub fn resolve(&self, kind: &ActorKindKey) -> Option<&ResolvedKind> {
-        self.kinds.get(kind)
+    fn ability(&self, ability: &AbilityKey) -> Option<&dyn Ability> {
+        self.abilities.known(ability)
     }
 
     /// The built kinds in key order and who extends whom directly.
-    #[must_use]
-    pub fn graph(&self) -> KindGraph {
+    fn graph(&self) -> KindGraph {
         KindGraph {
             nodes: self.kinds.keys().cloned().collect(),
             edges: self.edges.clone(),
