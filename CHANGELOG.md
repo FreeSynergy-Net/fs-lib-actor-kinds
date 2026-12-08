@@ -2,7 +2,7 @@
 
 Versions follow ADR 0064 (0.0.N). No tag is set by the work branch.
 
-## 0.0.1 (unreleased)
+## 0.0.1
 
 - `KindRegistry` builds `ResolvedKinds` from `ActorKind` objects; what cannot be built is listed with all its reasons.
 - `ResolvedKinds` is the contract's `KindDirectory` (`resolve`, `ability`, `graph`), so `has`, `matches` and `change` of `KindRulings` work on it.

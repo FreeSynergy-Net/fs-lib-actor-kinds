@@ -18,7 +18,7 @@ A kind (a human, an AI, a group, a legal form) says only how it differs from the
 
 - Nothing keeps actors or changes them; this only answers.
 - The base kinds and the legal forms of any country.
-- Nothing is published; no version is tagged.
+- Versions are tags of this repository; they are published in the registry `freesynergy`.
 
 ## Written with an AI
 
