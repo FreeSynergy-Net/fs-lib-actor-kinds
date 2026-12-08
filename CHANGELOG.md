@@ -7,4 +7,4 @@ Versions follow ADR 0064 (0.0.N). No tag is set by the work branch.
 - `KindRegistry` builds `ResolvedKinds` from `ActorKind` objects; what cannot be built is listed with all its reasons.
 - `ResolvedKinds` is the contract's `KindDirectory` (`resolve`, `ability`, `graph`), so `has`, `matches` and `change` of `KindRulings` work on it.
 - `KindRegistry::register_ability`; a kind naming an unregistered ability is refused. `KindRegistry::build` consumes the registry.
-- Built against the contract `fs-actor-kinds` 0.7.0.
+- Built against the contract `fs-actor-kinds` 0.6.3 from the registry `freesynergy`.

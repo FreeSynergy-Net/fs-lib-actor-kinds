@@ -6,10 +6,10 @@ use std::sync::Arc;
 
 use fs_actor_kinds::{
     Ability, AbilityKey, AbilitySays, ActorFacts, ActorKind, ActorKindKey, As2Actor, Binding,
-    Consequence, Home, KindRule, KindRuling, Lacking, MemberCount, Missing, StateHeld, Step,
-    TextKey, TrackKey, Warnings,
+    Consequence, Home, KindRule, KindRuling, MemberCount, Missing, StateHeld, Step, TextKey,
+    TrackKey, Warnings,
 };
-use fs_kernel_decision::{ReasonCode, Ruling};
+use fs_kernel_decision::{ReasonCode, Reasons, Ruling};
 use fs_kernel_registry::Keyed;
 use fs_lib_actor_kinds::KindRegistry;
 use fs_types::contract_name::{CheckedName, CommandKey};
@@ -76,7 +76,7 @@ impl KindRule for Says {
 }
 
 pub fn no(code: &'static str) -> KindRuling {
-    Ruling::No(Lacking::of(Missing::named(ReasonCode::fixed(code))))
+    Ruling::No(Reasons::one(Missing::named(ReasonCode::fixed(code))))
 }
 
 pub fn warn(text: &str) -> KindRuling {

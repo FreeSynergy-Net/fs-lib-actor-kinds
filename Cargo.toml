@@ -10,13 +10,13 @@ repository = "https://github.com/FreeSynergy-Net/fs-lib-actor-kinds"
 publish = ["freesynergy"]
 
 [dependencies]
-fs-actor-kinds = { version = "0.7.0", registry = "freesynergy" }
-fs-kernel-registry = { version = "0.7.0", registry = "freesynergy" }
+fs-actor-kinds = { version = "0.6.3", registry = "freesynergy" }
+fs-kernel-registry = { version = "0.6.3", registry = "freesynergy" }
 # `CheckedName`: the text of a key.
 fs-types = { version = "0.1.4", registry = "freesynergy" }
 
 [dev-dependencies]
-fs-actor-kinds = { version = "0.7.0", registry = "freesynergy", features = ["conformance"] }
+fs-actor-kinds = { version = "0.6.3", registry = "freesynergy", features = ["conformance"] }
 # Tests read the answers of the decision standard and date a sample state.
-fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-decision = { version = "0.6.3", registry = "freesynergy" }
 semver = "1.0.28"
