@@ -33,6 +33,15 @@ impl ResolvedKinds {
     }
 }
 
+impl ResolvedKinds {
+    /// The directory without `dropped` (kinds below them are dropped by the caller, they were found with them).
+    pub(crate) fn without(&mut self, dropped: &[ActorKindKey]) {
+        self.kinds.retain(|key, _| !dropped.contains(key));
+        self.edges
+            .retain(|edge| !dropped.contains(&edge.child) && !dropped.contains(&edge.parent));
+    }
+}
+
 impl KindDirectory for ResolvedKinds {
     /// `None` when the kind is unknown or was refused. A kind only ever answers under its own key.
     fn resolve(&self, kind: &ActorKindKey) -> Option<&ResolvedKind> {

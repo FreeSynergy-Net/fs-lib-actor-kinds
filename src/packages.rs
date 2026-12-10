@@ -10,12 +10,14 @@
 
 use std::collections::BTreeMap;
 
-use fs_actor_kinds::{AbilityKey, ActorKindKey, KindRulings};
+use fs_actor_kinds::{AbilityKey, ActorKindKey, KindDirectory, KindRulings};
 use fs_kernel_decision::Answer;
 use fs_types::contract_name::CheckedName;
 
 use crate::floor::Floor;
-use crate::{Built, CorePackage, CoreRefused, KindRegistry, Package, PackageName, PackageRefused};
+use crate::{
+    Built, CorePackage, CoreRefused, KindRegistry, Package, PackageName, PackageRefused, Refusal,
+};
 
 /// Pattern: Builder - the registry with the packages taken so far. Every ability and kind key belongs to the package
 /// that first brought it.
@@ -51,16 +53,25 @@ impl Packages {
                 .map(|one| one.kind_key().clone())
                 .collect(),
         };
-        packages.add(core).map_err(CoreRefused::Package)?;
+        packages.take(core).map_err(CoreRefused::Package)?;
         Ok(packages)
     }
 
     /// Takes one more package. All of it or none: a refusal registers nothing of it.
     ///
     /// # Errors
-    /// [`PackageRefused`]: a key is taken (the first package keeps it, so nothing can override a fixed ability), a
+    /// [`PackageRefused`]: it is named `core` (the core comes only through [`Packages::start`]), a key is taken (the first package keeps it, so nothing can override a fixed ability), a
     /// kind is outside the package's namespace, or a key does not match its object.
     pub fn add(&mut self, package: &dyn Package) -> Result<&mut Self, PackageRefused> {
+        if package.name() == &PackageName::core() {
+            return Err(PackageRefused::CoreTwice);
+        }
+        self.take(package)?;
+        Ok(self)
+    }
+
+    /// Registers `package` whatever its name: the one path of the core and of `add`.
+    fn take(&mut self, package: &dyn Package) -> Result<(), PackageRefused> {
         let (abilities, kinds) = (package.abilities(), package.kinds());
         let mut new_abilities = BTreeMap::new();
         for one in &abilities {
@@ -108,7 +119,7 @@ impl Packages {
         }
         self.abilities.extend(new_abilities);
         self.kinds.extend(new_kinds);
-        Ok(self)
+        Ok(())
     }
 
     /// Builds the kinds. A kind of a country package that cannot be built is only listed; a core kind that cannot be
@@ -117,7 +128,7 @@ impl Packages {
     /// # Errors
     /// [`CoreRefused`]: the host must stop.
     pub fn build(self) -> Result<Built, CoreRefused> {
-        let built = self.registry.build();
+        let mut built = self.registry.build();
         // A refused kind is listed whatever the reason, so a core kind that is not built is among them.
         if let Some(one) = built
             .refused()
@@ -131,6 +142,24 @@ impl Packages {
                 return Err(CoreRefused::FloorBroken { kind, ability });
             }
         }
+        // A kind has a fixed ability only as, or below, its carrier, and never two of them. A core kind that breaks it
+        // stops the host; a kind of a country is refused and listed.
+        let broken: Vec<ActorKindKey> = built
+            .kinds()
+            .graph()
+            .nodes
+            .into_iter()
+            .filter(|key| {
+                built
+                    .kinds()
+                    .resolve(key)
+                    .is_some_and(|one| !Floor::kept_by(one))
+            })
+            .collect();
+        if let Some(core) = broken.iter().find(|key| self.core_kinds.contains(key)) {
+            return Err(CoreRefused::FixedMixed(core.clone()));
+        }
+        built.refuse(broken, &Refusal::FixedNotCarried);
         Ok(built)
     }
 }

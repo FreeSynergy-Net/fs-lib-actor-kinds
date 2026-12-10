@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use fs_actor_kinds::{AbilityKey, AbilitySays, ActorKind, ActorKindKey, ResolvedKind, Says};
 
 use crate::abilities::Abilities;
+use crate::said::said;
 use crate::{KindPath, Refusal};
 
 /// What is built so far.
@@ -18,8 +19,8 @@ pub(crate) type All<'a> = BTreeMap<ActorKindKey, Declared<'a>>;
 /// A kind and its parents, read once: each parent once, in the order of declaration.
 pub(crate) struct Declared<'a> {
     /// Read once: the kind is built and found under this key and no other.
-    key: ActorKindKey,
-    kind: &'a dyn ActorKind,
+    pub(crate) key: ActorKindKey,
+    pub(crate) kind: &'a dyn ActorKind,
     parents: Vec<ActorKindKey>,
 }
 
@@ -185,19 +186,4 @@ impl<'a> Declared<'a> {
         }
         KindPath::new(way)
     }
-}
-
-/// The abilities the kinds of `line` say `says` about, each with the first kind that says it.
-fn said(line: &[&Declared], says: Says) -> BTreeMap<AbilityKey, ActorKindKey> {
-    let mut found = BTreeMap::new();
-    for declared in line {
-        for one in declared.kind.abilities() {
-            if one.says() == says {
-                found
-                    .entry(one.ability().clone())
-                    .or_insert_with(|| declared.key.clone());
-            }
-        }
-    }
-    found
 }

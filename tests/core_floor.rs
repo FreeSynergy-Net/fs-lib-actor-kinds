@@ -80,7 +80,11 @@ fn a_later_package_cannot_override_a_fixed_ability_or_a_core_kind() {
         packages.add(&squat),
         Err(PackageRefused::OutsideNamespace(_))
     ));
-    let twice = later("package = \"core\"\n[[kind]]\nkey = \"core.ai\"\nlabel = \"x\"\n");
+    let one = later(
+        "package = \"de\"\n[[kind]]\nkey = \"de.one\"\nlabel = \"x\"\nextends = [\"core.group\"]\n",
+    );
+    packages.add(&one).expect("taken");
+    let twice = one.clone();
     assert!(matches!(
         packages.add(&twice),
         Err(PackageRefused::KindTaken { .. })

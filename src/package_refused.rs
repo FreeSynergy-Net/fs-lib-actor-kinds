@@ -14,6 +14,8 @@ use crate::{KindRefused, PackageName};
 pub enum PackageRefused {
     /// Not a package file (the text says why).
     Unreadable(String),
+    /// A package named `core` after the core: the core comes only through `CorePackage` and `Packages::start`.
+    CoreTwice,
     /// The ability key is taken: the first to register one keeps it, so no later package can change what it means.
     AbilityTaken {
         /// The ability.
@@ -40,6 +42,7 @@ impl fmt::Display for PackageRefused {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Unreadable(why) => write!(f, "package-unreadable: {why}"),
+            Self::CoreTwice => f.write_str("package-core-twice"),
             Self::AbilityTaken { ability, by } => {
                 write!(f, "package-ability-taken: {ability} by {by}")
             }
@@ -68,6 +71,8 @@ pub enum CoreRefused {
     FixedAbilityMissing(AbilityKey),
     /// A core kind could not be built.
     KindRefused(KindRefused),
+    /// A core kind has a fixed ability it does not get from its carrier, or more than one.
+    FixedMixed(ActorKindKey),
     /// A core kind lost the fixed ability it must carry.
     FloorBroken {
         /// The kind.
@@ -93,6 +98,7 @@ impl fmt::Display for CoreRefused {
                     refused.reasons().len()
                 )
             }
+            Self::FixedMixed(kind) => write!(f, "core-fixed-mixed: {kind}"),
             Self::FloorBroken { kind, ability } => {
                 write!(f, "core-floor-broken: {kind} lacks {ability}")
             }
