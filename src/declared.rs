@@ -93,11 +93,18 @@ impl<'a> Declared<'a> {
             reasons.push(Refusal::As2Undecided(a, b));
             None
         });
-        let undecided = reasons
-            .iter()
-            .any(|r| matches!(r, Refusal::HomeUndecided(..)));
-        if home.is_none() && !undecided && key != &ActorKindKey::top() {
+        let undecided = |is: fn(&Refusal) -> bool| reasons.iter().any(is);
+        let (home_undecided, as2_undecided) = (
+            undecided(|r| matches!(r, Refusal::HomeUndecided(..))),
+            undecided(|r| matches!(r, Refusal::As2Undecided(..))),
+        );
+        let is_top = key == &ActorKindKey::top();
+        if home.is_none() && !home_undecided && !is_top {
             reasons.push(Refusal::NoHome);
+        }
+        // Inside it is always ActivityStreams 2: a kind without a type would make the home module invent one.
+        if as2.is_none() && !as2_undecided && !is_top {
+            reasons.push(Refusal::NoAs2);
         }
         if !reasons.is_empty() {
             return Err(reasons);

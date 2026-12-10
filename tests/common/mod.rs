@@ -6,8 +6,8 @@ use std::sync::Arc;
 
 use fs_actor_kinds::{
     Ability, AbilityKey, AbilitySays, ActorFacts, ActorKind, ActorKindKey, As2Actor, Binding,
-    Consequence, Home, KindRule, KindRuling, MemberCount, Missing, StateHeld, Step,
-    TextKey, TrackKey, Warnings,
+    Consequence, Home, KindRule, KindRuling, MemberCount, Missing, StateHeld, Step, TextKey,
+    TrackKey, Warnings,
 };
 use fs_kernel_decision::{ReasonCode, Reasons, Ruling};
 use fs_kernel_registry::Keyed;
@@ -110,7 +110,18 @@ impl Sample {
         }
     }
 
+    /// A home, and the AS2 type that goes with it (every kind needs both); `as2` may change the type after.
     pub fn home(mut self, home: Home) -> Self {
+        self.home = Some(home);
+        self.as2 = Some(match home {
+            Home::Group => As2Actor::Group,
+            Home::Person => As2Actor::Person,
+        });
+        self
+    }
+
+    /// A home and no AS2 type: the kind a registry must refuse.
+    pub fn home_without_as2(mut self, home: Home) -> Self {
         self.home = Some(home);
         self
     }

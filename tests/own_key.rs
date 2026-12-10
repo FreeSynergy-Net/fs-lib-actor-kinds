@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use common::{Can, Sample, ability, kind, registry, top};
 use fs_actor_kinds::{
-    Ability, AbilityKey, ActorKind, ActorKindKey, Binding, Home, KindDirectory, TextKey,
+    Ability, AbilityKey, ActorKind, ActorKindKey, As2Actor, Binding, Home, KindDirectory, TextKey,
 };
 use fs_kernel_registry::Keyed;
 use fs_lib_actor_kinds::Refusal;
@@ -110,6 +110,10 @@ impl ActorKind for Renaming {
 
     fn home(&self) -> Option<Home> {
         Some(Home::Person)
+    }
+
+    fn as2_type(&self) -> Option<As2Actor> {
+        Some(As2Actor::Person)
     }
 }
 
