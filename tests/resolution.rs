@@ -174,7 +174,7 @@ fn parents_that_disagree_need_an_own_home_and_as2_type() {
             .home(Home::Group)
             .as2(As2Actor::Group),
         Sample::new(kind("silent"), &parents),
-        Sample::new(kind("half"), &parents).home(Home::Group),
+        Sample::new(kind("half"), &parents).home_without_as2(Home::Group),
         Sample::new(kind("legal"), &parents)
             .home(Home::Group)
             .as2(As2Actor::Organization),
@@ -202,13 +202,22 @@ fn broken_declarations_are_refused() {
     let built = build(&[
         wrong,
         Sample::new(kind("loose"), &[]).home(Home::Person),
-        Sample::new(kind("homeless"), &[top()]),
+        Sample::new(kind("homeless"), &[top()]).as2(As2Actor::Person),
+        Sample::new(kind("typeless"), &[top()]).home_without_as2(Home::Person),
+        Sample::new(kind("bare"), &[top()]),
         Sample::new(kind("orphan"), &[kind("nobody")]),
         Sample::new(kind("after"), &[kind("wrong")]),
     ]);
     assert_eq!(reasons(&built, &kind("wrong")), [Refusal::KeyMismatch]);
     assert_eq!(reasons(&built, &kind("loose")), [Refusal::NoParent]);
     assert_eq!(reasons(&built, &kind("homeless")), [Refusal::NoHome]);
+    // K1: a kind that is not the top one has an AS2 type too, its own or its parents'; none means the home module
+    // would have to invent one.
+    assert_eq!(reasons(&built, &kind("typeless")), [Refusal::NoAs2]);
+    assert_eq!(
+        reasons(&built, &kind("bare")),
+        [Refusal::NoHome, Refusal::NoAs2]
+    );
     assert_eq!(
         reasons(&built, &kind("orphan")),
         [Refusal::UnknownParent(kind("nobody"))]

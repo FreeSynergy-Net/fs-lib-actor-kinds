@@ -65,6 +65,8 @@ pub enum Refusal {
     NoHome,
     /// These two parents have different homes and the kind declares none.
     HomeUndecided(ActorKindKey, ActorKindKey),
+    /// No `ActivityStreams` 2.0 type, neither its own nor from a parent.
+    NoAs2,
     /// These two parents have different `ActivityStreams` 2.0 types and the kind declares none.
     As2Undecided(ActorKindKey, ActorKindKey),
 }
@@ -88,6 +90,7 @@ impl fmt::Display for Refusal {
                 "kind-ability-conflict: {ability} granted by {grant_path}, never by {never_path}"
             ),
             Self::NoHome => f.write_str("kind-no-home"),
+            Self::NoAs2 => f.write_str("kind-no-as2"),
             Self::HomeUndecided(a, b) => write!(f, "kind-home-undecided: {a}, {b}"),
             Self::As2Undecided(a, b) => write!(f, "kind-as2-undecided: {a}, {b}"),
         }

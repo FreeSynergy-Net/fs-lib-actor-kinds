@@ -9,7 +9,7 @@ A kind (a human, an AI, a group, a legal form) says only how it differs from the
 - Every ancestor once, in the order of declaration, depth first.
 - A kind that grants and never has the same ability is refused, with both paths.
 - Parents that disagree on home or ActivityStreams 2.0 type are refused unless the kind declares its own.
-- Cycles, unknown or refused parents and kinds without a home are refused; the other kinds are still built.
+- Cycles, unknown or refused parents, and kinds without a home or without an ActivityStreams 2.0 type (`Refusal::NoAs2`, K1) are refused; the other kinds are still built. Only the top kind may have neither.
 - A kind that speaks about an ability nobody registered is refused.
 - The graph of the built kinds, to draw.
 - The built kinds are the contract's directory: abilities of a kind, filters and whether a change of kind may happen.
