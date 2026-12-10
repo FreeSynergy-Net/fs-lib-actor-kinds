@@ -10,9 +10,9 @@ use fs_actor_kinds::conformance::{
 };
 use fs_actor_kinds::{
     ActorFacts, ActorFilter, ActorKindKey, As2Actor, Home, KindChange, KindDirectory, KindRulings,
-    Lacking, MemberCount, StateHeld, StateKey, Step, TrackKey,
+    MemberCount, Missing, StateHeld, StateKey, Step, TrackKey,
 };
-use fs_kernel_decision::{Answer, Ruling};
+use fs_kernel_decision::{Answer, Reasons, Ruling};
 use fs_lib_actor_kinds::ResolvedKinds;
 use fs_types::contract_name::CheckedName;
 use fs_types::{BasicValue, Date};
@@ -62,7 +62,7 @@ fn directory() -> ResolvedKinds {
     built.into_kinds()
 }
 
-fn codes(ruling: Ruling<KindChange, Lacking>) -> Vec<(String, String)> {
+fn codes(ruling: Ruling<KindChange, Reasons<Missing>>) -> Vec<(String, String)> {
     let Ruling::No(lacking) = ruling else {
         panic!("not a no: {ruling:?}");
     };
