@@ -32,6 +32,7 @@ Licence: MIT OR Apache-2.0.
 
 - `Packages::start(&CorePackage)` is the only way in: the core is taken first, then `add` any other `Package`. A refused core is a `CoreRefused`; the host stops.
 - The core is data: `data/core.toml` (the cut's table of kinds and abilities), read with `CorePackage::shipped()`; a deployment may give its own text to `CorePackage::from_toml`.
-- The floor is code (`src/floor.rs`): `is-human`, `is-ai`, `is-machine` are fixed whatever the file says, must be declared by the core, and `core.human`/`core.ai`/`core.machine` must keep them, or `build` refuses.
+- The floor is code (`src/floor.rs`): `is-human`, `is-ai`, `is-machine` are fixed whatever the file says, must be declared by the core, and `core.human`/`core.ai`/`core.machine` must keep them, or `build` refuses. A kind has one of them at most, and only as - or below - the kind that carries it: a core kind that breaks this stops the host (`CoreRefused::FixedMixed`), a kind of another package is refused and listed (`Refusal::FixedNotCarried`).
+- A package named `core` is refused by `add` (`PackageRefused::CoreTwice`): the core comes only through `start`.
 - The first package to bring an ability key or a kind key keeps it; a package may only bring kinds named `<package>.<name>`; a package is taken whole or not at all.
 

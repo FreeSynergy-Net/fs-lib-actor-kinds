@@ -61,6 +61,9 @@ pub enum Refusal {
         /// The way to the kind that says never.
         never_path: KindPath,
     },
+    /// It has a fixed ability (is-human, is-ai, is-machine) without descending from the kind that carries it, or
+    /// more than one of them.
+    FixedNotCarried,
     /// No home, neither its own nor from a parent.
     NoHome,
     /// These two parents have different homes and the kind declares none.
@@ -89,6 +92,7 @@ impl fmt::Display for Refusal {
                 f,
                 "kind-ability-conflict: {ability} granted by {grant_path}, never by {never_path}"
             ),
+            Self::FixedNotCarried => f.write_str("kind-fixed-not-carried"),
             Self::NoHome => f.write_str("kind-no-home"),
             Self::NoAs2 => f.write_str("kind-no-as2"),
             Self::HomeUndecided(a, b) => write!(f, "kind-home-undecided: {a}, {b}"),

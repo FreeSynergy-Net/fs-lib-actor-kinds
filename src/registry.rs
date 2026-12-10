@@ -180,6 +180,17 @@ impl Built {
         &self.refused
     }
 
+    /// Takes `kinds` out of the directory and lists them as refused for `why`.
+    pub(crate) fn refuse(&mut self, kinds: Vec<ActorKindKey>, why: &Refusal) {
+        self.kinds.without(&kinds);
+        self.refused.extend(
+            kinds
+                .into_iter()
+                .map(|kind| KindRefused::new(kind, vec![why.clone()])),
+        );
+        self.refused.sort_by(|a, b| a.kind().cmp(b.kind()));
+    }
+
     /// The kinds, to keep.
     #[must_use]
     pub fn into_kinds(self) -> ResolvedKinds {

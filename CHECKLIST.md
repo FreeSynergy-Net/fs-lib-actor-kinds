@@ -1,0 +1,14 @@
+# Checklist fs-lib-actor-kinds
+
+What is left to complete THIS repo (review AK-4, Opus 10.12.2026).
+
+- [ ] C1 (contract, before AK-7) the rule "a fixed ability only by descent from its carrier, one per kind" as a row in the `fs-actor-kinds` directory kit, so no other directory can skip it.
+- [ ] C2 (before AK-6) move `Package` and `PackageName` into `fs-actor-kinds` as an additive trait; this lib implements it (country crates must not depend on this implementation).
+- [ ] C3 `KindRegistry` is public and builds a directory with no floor; make it `pub(crate)` (tests through `Packages` or a `testing` feature) or gate it in AK-7.
+- [ ] C4 floor for the core `never` lines: `core.ai` and `core.machine` keep `never can-be-admin` even in a deployment core (defence in depth).
+- [ ] C5 all-or-none in `Packages::add` relies on `Keyed::key` answering the same twice; a lying code `Package` can be half-registered. Check the key once.
+- [ ] C7 `PackageName::owns` returns a bare `bool`, `PackageRefused::Unreadable` carries bare text: return `Answer`, carry a reason object.
+- [ ] Contract doc of `ResolvedKind::as2_type`: "None only for the top kind" (repo fs-kernel-interfaces).
+- [ ] Texts of the keys `ability.*` and `actor-kind.core.*` (text objects) are not written.
+- [ ] CI caller pin: the gate pin 2a63db92 lacks the configs (nextest, deny); bump when the next pin exists.
+- [ ] `check` job is red until `fs-actor-kinds` 0.7.0 is in the index.

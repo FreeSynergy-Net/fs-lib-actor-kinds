@@ -3,7 +3,8 @@
 //! Pattern: Specification - the security floor of the core package, held in code: stricter by data is allowed, weaker
 //! never.
 
-use fs_actor_kinds::{AbilityKey, ActorKindKey};
+use fs_actor_kinds::{AbilityKey, ActorKindKey, ResolvedKind};
+use fs_kernel_decision::Answer;
 use fs_types::contract_name::CheckedName;
 
 /// Pattern: Specification - which abilities are what an actor IS, and which core kind carries each.
@@ -39,5 +40,19 @@ impl Floor {
                 AbilityKey::parse(ability).expect("floor key"),
             )
         })
+    }
+
+    /// Whether `kind` is what it has of the fixed abilities only by being, or descending from, the carrier of that
+    /// ability, and has at most one of them: nothing is human and AI, nothing is human by a line of data alone.
+    pub(crate) fn kept_by(kind: &ResolvedKind) -> bool {
+        let carriers: Vec<ActorKindKey> = Self::carried()
+            .filter(|(_, ability)| kind.has(ability) == Answer::Yes)
+            .map(|(carrier, _)| carrier)
+            .collect();
+        match carriers.as_slice() {
+            [] => true,
+            [carrier] => kind.key() == carrier || kind.ancestors().contains(carrier),
+            _ => false,
+        }
     }
 }
