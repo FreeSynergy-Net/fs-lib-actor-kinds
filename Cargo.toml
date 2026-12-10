@@ -12,11 +12,14 @@ publish = ["freesynergy"]
 [dependencies]
 fs-actor-kinds = { version = "0.7.0", registry = "freesynergy" }
 fs-kernel-registry = { version = "0.7.0", registry = "freesynergy" }
+# `Answer`: whether a core kind keeps its fixed ability.
+fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
 # `CheckedName`: the text of a key.
 fs-types = { version = "0.1.4", registry = "freesynergy" }
+# The package files are TOML (the Rust standard for external files).
+serde = { version = "1.0.228", features = ["derive"] }
+toml = "1.2.3"
 
 [dev-dependencies]
 fs-actor-kinds = { version = "0.7.0", registry = "freesynergy", features = ["conformance"] }
-# Tests read the answers of the decision standard and date a sample state.
-fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
 semver = "1.0.28"

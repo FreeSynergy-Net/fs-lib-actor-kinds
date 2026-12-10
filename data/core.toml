@@ -1,0 +1,109 @@
+# The package `core`: the base kinds and abilities of FreeSynergy (CUT-actor-kinds, section 2).
+# This is the shipped DEFAULT, data and not code. What it may never do is held in code (src/floor.rs): the
+# abilities is-human, is-ai and is-machine stay fixed whatever is written here, and the three kinds that carry them
+# must keep them, or the host does not start.
+package = "core"
+
+[[ability]]
+key = "is-human"
+label = "ability.is-human"
+fixed = true
+
+[[ability]]
+key = "is-ai"
+label = "ability.is-ai"
+fixed = true
+
+[[ability]]
+key = "is-machine"
+label = "ability.is-machine"
+fixed = true
+
+[[ability]]
+key = "written-down"
+label = "ability.written-down"
+
+[[ability]]
+key = "has-members"
+label = "ability.has-members"
+
+[[ability]]
+key = "can-be-member"
+label = "ability.can-be-member"
+
+[[ability]]
+key = "can-log-in"
+label = "ability.can-log-in"
+
+[[ability]]
+key = "can-sign"
+label = "ability.can-sign"
+
+[[ability]]
+key = "legal-capacity"
+label = "ability.legal-capacity"
+
+[[ability]]
+key = "can-own"
+label = "ability.can-own"
+
+[[ability]]
+key = "can-be-admin"
+label = "ability.can-be-admin"
+
+[[kind]]
+key = "core.actor"
+label = "actor-kind.core.actor"
+
+[[kind]]
+key = "core.person"
+label = "actor-kind.core.person"
+extends = ["core.actor"]
+home = "person"
+as2 = "Person"
+grant = ["can-be-member"]
+
+[[kind]]
+key = "core.human"
+label = "actor-kind.core.human"
+extends = ["core.person"]
+grant = ["is-human", "can-log-in", "can-sign", "can-own", "can-be-admin"]
+
+[[kind]]
+key = "core.ai"
+label = "actor-kind.core.ai"
+extends = ["core.person"]
+as2 = "Application"
+grant = ["is-ai"]
+never = ["can-be-admin", "can-sign", "can-own"]
+
+[[kind]]
+key = "core.machine"
+label = "actor-kind.core.machine"
+extends = ["core.person"]
+as2 = "Service"
+grant = ["is-machine"]
+never = ["can-be-admin", "can-sign"]
+
+[[kind]]
+key = "core.profile"
+label = "actor-kind.core.profile"
+extends = ["core.person"]
+grant = ["written-down"]
+never = ["can-log-in"]
+
+[[kind]]
+key = "core.group"
+label = "actor-kind.core.group"
+extends = ["core.actor"]
+home = "group"
+as2 = "Group"
+grant = ["has-members", "can-be-member"]
+
+[[kind]]
+key = "core.legal-person"
+label = "actor-kind.core.legal-person"
+extends = ["core.person", "core.group"]
+home = "group"
+as2 = "Organization"
+grant = ["legal-capacity", "can-sign", "can-own"]
