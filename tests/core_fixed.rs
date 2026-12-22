@@ -29,13 +29,17 @@ fn kind(key: &str, extends: &str, grant: &str) -> String {
 }
 
 fn refused_as_not_carried(built: &fs_lib_actor_kinds::Built, key: &str) {
+    refused_for(built, key, &[Refusal::FixedNotCarried]);
+}
+
+fn refused_for(built: &fs_lib_actor_kinds::Built, key: &str, reasons: &[Refusal]) {
     assert!(built.kinds().resolve(&k(key)).is_none(), "{key} was built");
     let one = built
         .refused()
         .iter()
         .find(|r| r.kind() == &k(key))
         .expect(key);
-    assert_eq!(one.reasons(), [Refusal::FixedNotCarried], "{key}");
+    assert_eq!(one.reasons(), reasons, "{key}");
     assert_eq!(
         built.kinds().has(&k(key), &a("is-human")),
         Answer::Open,
@@ -74,7 +78,12 @@ fn a_kind_below_two_carriers_is_refused() {
     let built = host_with(
         "[[kind]]\nkey = \"de.aim\"\nlabel = \"x\"\nextends = [\"core.ai\", \"core.machine\"]\nas2 = \"Service\"\n",
     );
-    refused_as_not_carried(&built, "de.aim");
+    // Below the machine it also holds the grants it gets from the AI: the machine floor says so too.
+    refused_for(
+        &built,
+        "de.aim",
+        &[Refusal::FixedNotCarried, Refusal::MachineHoldsGrants],
+    );
 }
 
 #[test]
@@ -96,8 +105,8 @@ fn a_kind_below_its_carrier_keeps_it_and_the_refused_kind_does_not_stop_the_host
 #[test]
 fn a_deployment_core_cannot_make_a_core_kind_mixed() {
     let human_ai = SHIPPED.replacen(
-        "grant = [\"is-ai\"]",
-        "grant = [\"is-ai\", \"is-human\"]",
+        "grant = [\"is-ai\", \"holds-grants\"]",
+        "grant = [\"is-ai\", \"holds-grants\", \"is-human\"]",
         1,
     );
     assert_ne!(human_ai, SHIPPED);

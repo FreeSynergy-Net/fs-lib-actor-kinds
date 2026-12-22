@@ -6,7 +6,7 @@ mod core_sample;
 use core_sample::{SHIPPED, a, core, k, later};
 use fs_kernel_actor_kinds::{Binding, KindDirectory, KindRulings};
 use fs_kernel_decision::Answer;
-use fs_lib_actor_kinds::{Built, CoreRefused, Packages, Refusal};
+use fs_lib_actor_kinds::{Built, CorePackage, CoreRefused, Packages, Refusal};
 
 fn host_with(kinds: &str) -> Built {
     let mut packages = Packages::start(&core()).expect("core");
@@ -67,17 +67,40 @@ fn a_kind_below_a_machine_kind_cannot_act_in_person_either() {
 
 #[test]
 fn an_ai_kind_cannot_act_in_person() {
+    // The shipped core says Never already (the grant is then a conflict, see below); the floor holds even for a
+    // deployment core that dropped that line.
+    let text = SHIPPED.replacen(
+        "never = [\"can-be-admin\", \"can-sign\", \"can-own\", \"acts-in-person\"]",
+        "never = [\"can-be-admin\", \"can-sign\", \"can-own\"]",
+        1,
+    );
+    assert_ne!(text, SHIPPED);
+    let mut packages =
+        Packages::start(&CorePackage::from_toml(&text).expect("core")).expect("core");
+    packages
+        .add(&later(&format!(
+            "package = \"de\"\n{}",
+            kind("de.assistant", "core.ai", "grant = [\"acts-in-person\"]")
+        )))
+        .expect("taken");
+    let built = packages
+        .build()
+        .expect("a country kind never stops the host");
+    refused_for(&built, "de.assistant", &Refusal::AiActsInPerson);
+}
+
+#[test]
+fn the_shipped_core_refuses_an_ai_kind_that_acts_in_person_as_a_conflict() {
     let built = host_with(&kind(
         "de.assistant",
         "core.ai",
         "grant = [\"acts-in-person\"]",
     ));
-    let one = built
-        .refused()
-        .iter()
-        .find(|r| r.kind() == &k("de.assistant"))
-        .expect("refused");
-    assert!(one.reasons().contains(&Refusal::AiActsInPerson));
+    let one = built.refused().first().expect("refused");
+    assert!(matches!(
+        one.reasons().first(),
+        Some(Refusal::Conflict { .. })
+    ));
     assert!(built.kinds().resolve(&k("de.assistant")).is_none());
 }
 
@@ -170,5 +193,57 @@ fn the_refusals_are_codes_only() {
         (Refusal::MachineHoldsGrants, "kind-machine-holds-grants"),
     ] {
         assert_eq!(why.to_string(), code);
+    }
+}
+
+#[test]
+fn only_a_human_acts_in_person_and_only_human_and_ai_hold_grants() {
+    let built = core_sample::built();
+    let kinds = built.kinds();
+    let says = |kind: &str, ability: &str| kinds.has(&k(kind), &a(ability));
+    assert_eq!(says("core.human", "acts-in-person"), Answer::Yes);
+    assert_eq!(says("core.human", "holds-grants"), Answer::Yes);
+    assert_eq!(says("core.ai", "acts-in-person"), Answer::No);
+    assert_eq!(says("core.ai", "holds-grants"), Answer::Yes);
+    for kind in ["core.machine", "core.profile", "core.group", "core.person"] {
+        assert_ne!(says(kind, "acts-in-person"), Answer::Yes, "{kind}");
+    }
+    assert_ne!(says("core.machine", "holds-grants"), Answer::Yes);
+}
+
+#[test]
+fn a_machine_kind_added_as_data_gets_the_machine_abilities_and_no_more() {
+    let built = host_with(&kind("de.cron-run", "core.machine", "grant = []"));
+    assert_eq!(built.refused(), []);
+    let says = |ability: &str| built.kinds().has(&k("de.cron-run"), &a(ability));
+    assert_eq!(says("is-machine"), Answer::Yes);
+    for never in [
+        "can-log-in",
+        "can-sign",
+        "can-be-admin",
+        "can-own",
+        "acts-in-person",
+        "holds-grants",
+    ] {
+        assert_ne!(says(never), Answer::Yes, "{never}");
+    }
+    assert_eq!(says("is-human"), Answer::No);
+}
+
+#[test]
+fn an_unknown_kind_fails_closed_for_every_ability() {
+    let built = core_sample::built();
+    for ability in [
+        "is-machine",
+        "acts-in-person",
+        "holds-grants",
+        "can-log-in",
+        "can-be-admin",
+    ] {
+        assert_ne!(
+            built.kinds().has(&k("de.nobody"), &a(ability)),
+            Answer::Yes,
+            "{ability}"
+        );
     }
 }

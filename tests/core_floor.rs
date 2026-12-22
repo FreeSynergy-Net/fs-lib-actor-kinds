@@ -55,7 +55,7 @@ fn a_core_kind_that_cannot_be_built_or_lost_its_fixed_ability_stops_the_host() {
         }
         other => panic!("{other}"),
     }
-    let dropped = SHIPPED.replacen("grant = [\"is-ai\"]", "grant = []", 1);
+    let dropped = SHIPPED.replacen("grant = [\"is-ai\", \"holds-grants\"]", "grant = []", 1);
     assert!(matches!(
         stops(&dropped),
         CoreRefused::FloorBroken { kind, ability } if kind == k("core.ai") && ability == a("is-ai")

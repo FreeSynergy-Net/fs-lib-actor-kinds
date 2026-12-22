@@ -75,15 +75,15 @@ grant = ["can-be-member"]
 key = "core.human"
 label = "actor-kind.core.human"
 extends = ["core.person"]
-grant = ["is-human", "can-log-in", "can-sign", "can-own", "can-be-admin"]
+grant = ["is-human", "can-log-in", "can-sign", "can-own", "can-be-admin", "acts-in-person", "holds-grants"]
 
 [[kind]]
 key = "core.ai"
 label = "actor-kind.core.ai"
 extends = ["core.person"]
 as2 = "Application"
-grant = ["is-ai"]
-never = ["can-be-admin", "can-sign", "can-own"]
+grant = ["is-ai", "holds-grants"]
+never = ["can-be-admin", "can-sign", "can-own", "acts-in-person"]
 
 [[kind]]
 key = "core.machine"
