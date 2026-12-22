@@ -2,7 +2,7 @@
 //!
 //! Pattern: Registry - the abilities answer for themselves whether one is known.
 
-use fs_actor_kinds::{Ability, AbilityKey};
+use fs_kernel_actor_kinds::{Ability, AbilityKey};
 use fs_kernel_registry::{Refused, Registry};
 use fs_types::contract_name::CheckedName;
 

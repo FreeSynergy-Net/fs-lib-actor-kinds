@@ -4,7 +4,7 @@
 
 use std::{error::Error, fmt};
 
-use fs_actor_kinds::{AbilityKey, ActorKindKey};
+use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey};
 
 use crate::{KindRefused, PackageName};
 

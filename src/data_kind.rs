@@ -2,7 +2,9 @@
 //!
 //! Pattern: Registry entry - one object per `[[kind]]`; the difference to its parents is the data.
 
-use fs_actor_kinds::{AbilitySays, ActorKind, ActorKindKey, As2Actor, Home, TextKey, TrackKey};
+use fs_kernel_actor_kinds::{
+    AbilitySays, ActorKind, ActorKindKey, As2Actor, Home, TextKey, TrackKey,
+};
 use fs_kernel_registry::Keyed;
 use fs_types::contract_name::CheckedName;
 

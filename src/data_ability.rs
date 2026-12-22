@@ -2,7 +2,7 @@
 //!
 //! Pattern: Registry entry - one object per `[[ability]]`.
 
-use fs_actor_kinds::{Ability, AbilityKey, Binding, TextKey};
+use fs_kernel_actor_kinds::{Ability, AbilityKey, Binding, TextKey};
 use fs_kernel_registry::Keyed;
 
 use crate::floor::Floor;

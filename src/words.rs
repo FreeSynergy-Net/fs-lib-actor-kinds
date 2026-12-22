@@ -2,7 +2,7 @@
 //!
 //! Pattern: Adapter - the one place where a word of a data file becomes a `Home` or an `As2Actor`.
 
-use fs_actor_kinds::{As2Actor, Home};
+use fs_kernel_actor_kinds::{As2Actor, Home};
 use serde::Deserialize;
 
 /// Pattern: Adapter - the word for a home module.

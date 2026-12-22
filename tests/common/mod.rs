@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use fs_actor_kinds::{
+use fs_kernel_actor_kinds::{
     Ability, AbilityKey, AbilitySays, ActorFacts, ActorKind, ActorKindKey, As2Actor, Binding,
     Consequence, Home, KindRule, KindRuling, MemberCount, Missing, StateHeld, Step, TextKey,
     TrackKey, Warnings,

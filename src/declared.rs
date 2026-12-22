@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use fs_actor_kinds::{AbilityKey, AbilitySays, ActorKind, ActorKindKey, ResolvedKind, Says};
+use fs_kernel_actor_kinds::{AbilityKey, AbilitySays, ActorKind, ActorKindKey, ResolvedKind, Says};
 
 use crate::abilities::Abilities;
 use crate::said::said;

@@ -2,7 +2,7 @@
 //!
 //! Pattern: Abstract Factory over data - the shipped default is a data file; the floor of what it may not do is code.
 
-use fs_actor_kinds::{Ability, ActorKind};
+use fs_kernel_actor_kinds::{Ability, ActorKind};
 
 use crate::{CoreRefused, DataPackage, Package, PackageName, PackageRefused};
 

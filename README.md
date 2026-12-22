@@ -2,7 +2,7 @@
 
 **A building block that puts the kinds of actors together and refuses the ones that contradict themselves.**
 
-A kind (a human, an AI, a group, a legal form) says only how it differs from the kinds it extends. This library takes these objects and merges each with its parents, once. It is not a program, it holds no data and it defines no kind. The contract it builds against is the crate `fs-actor-kinds`.
+A kind (a human, an AI, a group, a legal form) says only how it differs from the kinds it extends. This library takes these objects and merges each with its parents, once. It is not a program, it holds no data and it defines no kind. The contract it builds against is the crate `fs-kernel-actor-kinds`.
 
 ## What it can do today
 

@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use fs_actor_kinds::{AbilityKey, ActorKindKey, Says};
+use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey, Says};
 
 use crate::declared::Declared;
 

@@ -6,7 +6,7 @@ mod common;
 mod core_sample;
 
 use common::Someone;
-use fs_actor_kinds::{
+use fs_kernel_actor_kinds::{
     ActorFilter, ActorKindKey, As2Actor, Binding, Home, KindDirectory, KindRulings, Missing,
 };
 use fs_kernel_decision::{Answer, Ruling};

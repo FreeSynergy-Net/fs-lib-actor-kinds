@@ -3,7 +3,7 @@
 //! Pattern: Abstract Factory over data - the file is read once, every key is checked once at this edge; from there on
 //! only objects.
 
-use fs_actor_kinds::{Ability, AbilitySays, ActorKind, ActorKindKey, TextKey};
+use fs_kernel_actor_kinds::{Ability, AbilitySays, ActorKind, ActorKindKey, TextKey};
 use fs_types::TypeProblem;
 use fs_types::contract_name::CheckedName;
 
@@ -54,15 +54,15 @@ fn keys<T>(
 
 fn ability(data: &AbilityData) -> Result<DataAbility, PackageRefused> {
     Ok(DataAbility {
-        key: key(&data.key, fs_actor_kinds::AbilityKey::parse)?,
+        key: key(&data.key, fs_kernel_actor_kinds::AbilityKey::parse)?,
         label: key(&data.label, TextKey::parse)?,
         asks_fixed: data.fixed,
     })
 }
 
 fn kind(data: &KindData) -> Result<DataKind, PackageRefused> {
-    let grants = keys(&data.grant, fs_actor_kinds::AbilityKey::parse)?;
-    let nevers = keys(&data.never, fs_actor_kinds::AbilityKey::parse)?;
+    let grants = keys(&data.grant, fs_kernel_actor_kinds::AbilityKey::parse)?;
+    let nevers = keys(&data.never, fs_kernel_actor_kinds::AbilityKey::parse)?;
     Ok(DataKind {
         key: key(&data.key, ActorKindKey::parse)?,
         label: key(&data.label, TextKey::parse)?,
@@ -74,7 +74,7 @@ fn kind(data: &KindData) -> Result<DataKind, PackageRefused> {
             .map(AbilitySays::grant)
             .chain(nevers.into_iter().map(AbilitySays::never))
             .collect(),
-        tracks: keys(&data.tracks, fs_actor_kinds::TrackKey::parse)?,
+        tracks: keys(&data.tracks, fs_kernel_actor_kinds::TrackKey::parse)?,
     })
 }
 

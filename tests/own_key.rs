@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use common::{Can, Sample, ability, kind, registry, top};
-use fs_actor_kinds::{
+use fs_kernel_actor_kinds::{
     Ability, AbilityKey, ActorKind, ActorKindKey, As2Actor, Binding, Home, KindDirectory, TextKey,
 };
 use fs_kernel_registry::Keyed;

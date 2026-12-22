@@ -1,7 +1,7 @@
-//! Builds the graph of actor kinds from [`fs_actor_kinds::ActorKind`] and [`fs_actor_kinds::Ability`] objects.
+//! Builds the graph of actor kinds from [`fs_kernel_actor_kinds::ActorKind`] and [`fs_kernel_actor_kinds::Ability`] objects.
 //!
 //! * [`KindRegistry`] - takes the abilities and kinds; [`KindRegistry::build`] merges each with its parents, once.
-//! * [`ResolvedKinds`] - the kinds that could be built: the contract's [`fs_actor_kinds::KindDirectory`].
+//! * [`ResolvedKinds`] - the kinds that could be built: the contract's [`fs_kernel_actor_kinds::KindDirectory`].
 //! * [`KindRefused`] - a kind that could not, with every [`Refusal`]; no silent winner.
 //!
 //! * [`Packages`] - the host's way in: [`CorePackage`] first (data, with a floor in code that no data weakens), then any

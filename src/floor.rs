@@ -3,7 +3,7 @@
 //! Pattern: Specification - the security floor of the core package, held in code: stricter by data is allowed, weaker
 //! never.
 
-use fs_actor_kinds::{AbilityKey, ActorKindKey, ResolvedKind};
+use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey, ResolvedKind};
 use fs_kernel_decision::Answer;
 use fs_types::contract_name::CheckedName;
 

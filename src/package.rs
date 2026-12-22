@@ -5,7 +5,7 @@
 
 use std::fmt;
 
-use fs_actor_kinds::{Ability, ActorKind, ActorKindKey};
+use fs_kernel_actor_kinds::{Ability, ActorKind, ActorKindKey};
 use fs_types::TypeProblem;
 use fs_types::contract_name::CheckedName;
 
@@ -37,7 +37,7 @@ impl CheckedName for PackageName {
         let mut chars = text.chars();
         if text.is_empty() {
             Err(TypeProblem::Empty)
-        } else if text.len() > fs_actor_kinds::ACTOR_KEY_MAX {
+        } else if text.len() > fs_kernel_actor_kinds::ACTOR_KEY_MAX {
             Err(TypeProblem::TooLong)
         } else if chars.next().is_some_and(|c| c.is_ascii_lowercase())
             && !text.ends_with('-')

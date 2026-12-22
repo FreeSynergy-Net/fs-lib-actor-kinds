@@ -4,7 +4,7 @@
 mod core_sample;
 
 use core_sample::{SHIPPED, a, core, k, later};
-use fs_actor_kinds::{Binding, KindDirectory, KindRulings};
+use fs_kernel_actor_kinds::{Binding, KindDirectory, KindRulings};
 use fs_kernel_decision::Answer;
 use fs_lib_actor_kinds::{
     CorePackage, CoreRefused, PackageName, PackageRefused, Packages, Refusal,

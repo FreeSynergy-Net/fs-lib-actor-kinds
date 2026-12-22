@@ -3,7 +3,7 @@
 mod core_sample;
 
 use core_sample::{SHIPPED, a, core, core_without, k, later, stops};
-use fs_actor_kinds::{Binding, KindDirectory, KindRulings};
+use fs_kernel_actor_kinds::{Binding, KindDirectory, KindRulings};
 use fs_kernel_decision::Answer;
 use fs_lib_actor_kinds::{CoreRefused, PackageName, PackageRefused, Packages, Refusal};
 use fs_types::contract_name::CheckedName;

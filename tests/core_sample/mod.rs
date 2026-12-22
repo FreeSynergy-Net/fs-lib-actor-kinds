@@ -2,7 +2,7 @@
 
 #![allow(dead_code)] // each test file uses its own part
 
-use fs_actor_kinds::{AbilityKey, ActorKindKey};
+use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey};
 use fs_lib_actor_kinds::{Built, CorePackage, CoreRefused, DataPackage, Packages};
 use fs_types::contract_name::CheckedName;
 

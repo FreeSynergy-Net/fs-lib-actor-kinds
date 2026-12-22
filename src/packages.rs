@@ -10,7 +10,7 @@
 
 use std::collections::BTreeMap;
 
-use fs_actor_kinds::{AbilityKey, ActorKindKey, KindDirectory, KindRulings};
+use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey, KindDirectory, KindRulings};
 use fs_kernel_decision::Answer;
 use fs_types::contract_name::CheckedName;
 
@@ -37,7 +37,7 @@ impl Packages {
         let declared: Vec<AbilityKey> = core
             .abilities()
             .iter()
-            .filter(|one| one.binding() == fs_actor_kinds::Binding::Fixed)
+            .filter(|one| one.binding() == fs_kernel_actor_kinds::Binding::Fixed)
             .map(|one| one.ability_key().clone())
             .collect();
         if let Some(missing) = Floor::abilities().find(|fixed| !declared.contains(fixed)) {

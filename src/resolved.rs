@@ -4,14 +4,14 @@
 
 use std::collections::BTreeMap;
 
-use fs_actor_kinds::{
+use fs_kernel_actor_kinds::{
     Ability, AbilityKey, ActorKindKey, Extends, KindDirectory, KindGraph, ResolvedKind,
 };
 
 use crate::abilities::Abilities;
 
 /// Pattern: Facade - every kind that could be built and every registered ability, as a [`KindDirectory`]. Questions
-/// about a kind (`has`, `matches`, `change`) come from `fs_actor_kinds::KindRulings`.
+/// about a kind (`has`, `matches`, `change`) come from `fs_kernel_actor_kinds::KindRulings`.
 #[derive(Debug)]
 pub struct ResolvedKinds {
     kinds: BTreeMap<ActorKindKey, ResolvedKind>,

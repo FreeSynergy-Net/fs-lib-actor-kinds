@@ -3,7 +3,7 @@
 mod common;
 
 use common::{Sample, Someone, ability, command, kind, registry, top};
-use fs_actor_kinds::{ActorKindKey, As2Actor, Extends, Home, KindDirectory, Step, TrackKey};
+use fs_kernel_actor_kinds::{ActorKindKey, As2Actor, Extends, Home, KindDirectory, Step, TrackKey};
 use fs_kernel_decision::{Answer, Ruling};
 use fs_kernel_registry::Refused;
 use fs_lib_actor_kinds::{Built, Refusal};

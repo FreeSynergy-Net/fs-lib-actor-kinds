@@ -4,11 +4,11 @@
 mod common;
 
 use common::{ABILITIES, Can, Sample, Says, Someone, ability, command, kind, registry, top, warn};
-use fs_actor_kinds::conformance::{
+use fs_kernel_actor_kinds::conformance::{
     check_ability, check_change, check_directory, check_facts, check_kind, check_rule,
     check_try_step,
 };
-use fs_actor_kinds::{
+use fs_kernel_actor_kinds::{
     ActorFacts, ActorFilter, ActorKindKey, As2Actor, Home, KindChange, KindDirectory, KindRulings,
     MemberCount, Missing, StateHeld, StateKey, Step, TrackKey,
 };

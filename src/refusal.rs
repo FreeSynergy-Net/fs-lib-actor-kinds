@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-use fs_actor_kinds::{AbilityKey, ActorKindKey};
+use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey};
 
 /// Pattern: Value Object - a way through the graph, from a kind to one it extends.
 #[derive(Clone, Debug, PartialEq, Eq)]
