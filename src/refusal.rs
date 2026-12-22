@@ -64,6 +64,12 @@ pub enum Refusal {
     /// It has a fixed ability (is-human, is-ai, is-machine) without descending from the kind that carries it, or
     /// more than one of them.
     FixedNotCarried,
+    /// A machine kind (`core.machine` or below) has `acts-in-person`: a machine never acts as a person.
+    MachineActsInPerson,
+    /// An AI kind (`core.ai` or below) has `acts-in-person`: an AI never acts as a person.
+    AiActsInPerson,
+    /// A machine kind (`core.machine` or below) has `holds-grants`: a machine never holds grants of its own.
+    MachineHoldsGrants,
     /// No home, neither its own nor from a parent.
     NoHome,
     /// These two parents have different homes and the kind declares none.
@@ -93,6 +99,9 @@ impl fmt::Display for Refusal {
                 "kind-ability-conflict: {ability} granted by {grant_path}, never by {never_path}"
             ),
             Self::FixedNotCarried => f.write_str("kind-fixed-not-carried"),
+            Self::MachineActsInPerson => f.write_str("kind-machine-acts-in-person"),
+            Self::AiActsInPerson => f.write_str("kind-ai-acts-in-person"),
+            Self::MachineHoldsGrants => f.write_str("kind-machine-holds-grants"),
             Self::NoHome => f.write_str("kind-no-home"),
             Self::NoAs2 => f.write_str("kind-no-as2"),
             Self::HomeUndecided(a, b) => write!(f, "kind-home-undecided: {a}, {b}"),

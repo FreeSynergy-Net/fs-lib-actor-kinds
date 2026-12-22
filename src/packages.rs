@@ -15,8 +15,10 @@ use fs_kernel_decision::Answer;
 use fs_types::contract_name::CheckedName;
 
 use crate::floor::Floor;
+use crate::machine_floor::MachineFloor;
 use crate::{
-    Built, CorePackage, CoreRefused, KindRegistry, Package, PackageName, PackageRefused, Refusal,
+    Built, CorePackage, CoreRefused, KindRefused, KindRegistry, Package, PackageName,
+    PackageRefused, Refusal,
 };
 
 /// Pattern: Builder - the registry with the packages taken so far. Every ability and kind key belongs to the package
@@ -142,24 +144,32 @@ impl Packages {
                 return Err(CoreRefused::FloorBroken { kind, ability });
             }
         }
-        // A kind has a fixed ability only as, or below, its carrier, and never two of them. A core kind that breaks it
-        // stops the host; a kind of a country is refused and listed.
-        let broken: Vec<ActorKindKey> = built
-            .kinds()
-            .graph()
-            .nodes
-            .into_iter()
-            .filter(|key| {
-                built
-                    .kinds()
-                    .resolve(key)
-                    .is_some_and(|one| !Floor::kept_by(one))
-            })
-            .collect();
-        if let Some(core) = broken.iter().find(|key| self.core_kinds.contains(key)) {
-            return Err(CoreRefused::FixedMixed(core.clone()));
+        // A kind has a fixed ability only as, or below, its carrier, and never two of them; a machine or an AI never
+        // acts in person, a machine never holds grants. A core kind that breaks it stops the host; a kind of a
+        // country is refused and listed.
+        let mut broken: BTreeMap<ActorKindKey, Vec<Refusal>> = BTreeMap::new();
+        for key in built.kinds().graph().nodes {
+            let Some(one) = built.kinds().resolve(&key) else {
+                continue;
+            };
+            let mut reasons = Vec::new();
+            if !Floor::kept_by(one) {
+                reasons.push(Refusal::FixedNotCarried);
+            }
+            reasons.extend(MachineFloor::broken_by(one));
+            if !reasons.is_empty() {
+                broken.insert(key, reasons);
+            }
         }
-        built.refuse(broken, &Refusal::FixedNotCarried);
+        if let Some((core, reasons)) = broken.iter().find(|(key, _)| self.core_kinds.contains(key))
+        {
+            return Err(if reasons.contains(&Refusal::FixedNotCarried) {
+                CoreRefused::FixedMixed(core.clone())
+            } else {
+                CoreRefused::KindRefused(KindRefused::new(core.clone(), reasons.clone()))
+            });
+        }
+        built.refuse(broken);
         Ok(built)
     }
 }

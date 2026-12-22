@@ -51,6 +51,14 @@ label = "ability.can-own"
 key = "can-be-admin"
 label = "ability.can-be-admin"
 
+[[ability]]
+key = "holds-grants"
+label = "ability.holds-grants"
+
+[[ability]]
+key = "acts-in-person"
+label = "ability.acts-in-person"
+
 [[kind]]
 key = "core.actor"
 label = "actor-kind.core.actor"

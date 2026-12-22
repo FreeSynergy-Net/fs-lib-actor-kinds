@@ -180,13 +180,14 @@ impl Built {
         &self.refused
     }
 
-    /// Takes `kinds` out of the directory and lists them as refused for `why`.
-    pub(crate) fn refuse(&mut self, kinds: Vec<ActorKindKey>, why: &Refusal) {
-        self.kinds.without(&kinds);
+    /// Takes the kinds out of the directory and lists each as refused for its reasons.
+    pub(crate) fn refuse(&mut self, kinds: BTreeMap<ActorKindKey, Vec<Refusal>>) {
+        let dropped: Vec<ActorKindKey> = kinds.keys().cloned().collect();
+        self.kinds.without(&dropped);
         self.refused.extend(
             kinds
                 .into_iter()
-                .map(|kind| KindRefused::new(kind, vec![why.clone()])),
+                .map(|(kind, reasons)| KindRefused::new(kind, reasons)),
         );
         self.refused.sort_by(|a, b| a.kind().cmp(b.kind()));
     }
