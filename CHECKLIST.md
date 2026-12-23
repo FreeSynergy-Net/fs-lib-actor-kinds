@@ -20,7 +20,9 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] Texts of the keys `ability.*` and `actor-kind.core.*` (text objects) are not written.
 - [ ] CI caller pin: the gate pin 2a63db92 lacks the configs (nextest, deny); bump when the next pin exists.
 - [ ] `check` job is red until `fs-kernel-actor-kinds` 0.8.6 (and `fs-kernel-registry`, `fs-kernel-decision` 0.8.6) are in the index; the repin commit is built against a local patch only.
-- [ ] Machine kinds (CUT-actor-kinds section 10), BLOCKED: `Home` of the contract is closed to Person and Group, so `core.machine` cannot leave `core.person` (a kind with no home is refused, `NoHome`). Needs a home for the module that owns runs (contract change, `fs-kernel-actor-kinds`), then: `core.machine` extends only `core.actor` with `never can-be-member, can-log-in, can-sign, can-be-admin, can-own, holds-grants, acts-in-person`; new kinds `core.workflow-run`, `core.event-run`, `core.build-run`, `core.module-seat`.
+- [x] 23.12. Machine kinds (CUT-actor-kinds section 10): `core.machine` extends only `core.actor` (home `workflow`, the Never abilities), kinds `core.workflow-run`, `core.event-run`, `core.build-run` added as data; `core.module-seat` split off below · done in c6-n2
+
+- [ ] 23.12. Kind `core.module-seat` (CUT-actor-kinds section 10.3, machine kind naming the caller of a module): its home is NOT decided (C2 leans `packages` or `starter`; the home must be a module that a loaded package declares). Add the kind and the home declaration when decided · open
 
 ## Cards from the old central list (audit 23.12.2026; triage by the owner)
 

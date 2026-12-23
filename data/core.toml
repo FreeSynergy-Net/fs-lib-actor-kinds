@@ -96,13 +96,31 @@ as2 = "Application"
 grant = ["is-ai", "holds-grants"]
 never = ["can-be-admin", "can-sign", "can-own", "acts-in-person"]
 
+# A machine is a RUN (CUT-actor-kinds section 10): it extends the top kind, not the person, and lives at the home of the
+# workflow module. It has no grants of its own and acts for its initiator, never in person.
 [[kind]]
 key = "core.machine"
 label = "actor-kind.core.machine"
-extends = ["core.person"]
+extends = ["core.actor"]
+home = "workflow"
 as2 = "Service"
 grant = ["is-machine"]
-never = ["can-be-admin", "can-sign"]
+never = ["can-log-in", "can-sign", "can-be-admin", "can-own", "can-be-member", "holds-grants", "acts-in-person"]
+
+[[kind]]
+key = "core.workflow-run"
+label = "actor-kind.core.workflow-run"
+extends = ["core.machine"]
+
+[[kind]]
+key = "core.event-run"
+label = "actor-kind.core.event-run"
+extends = ["core.machine"]
+
+[[kind]]
+key = "core.build-run"
+label = "actor-kind.core.build-run"
+extends = ["core.machine"]
 
 [[kind]]
 key = "core.profile"

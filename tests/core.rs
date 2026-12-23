@@ -11,6 +11,7 @@ use fs_kernel_actor_kinds::{
 };
 use fs_kernel_decision::{Answer, Ruling};
 use fs_lib_actor_kinds::{CorePackage, KindRegistry, Packages};
+use fs_types::contract_name::CheckedName;
 
 use core_sample::{SHIPPED, a, built, k};
 
@@ -40,9 +41,9 @@ fn core_has_the_kinds_of_the_cut_with_home_and_as2_type() {
         ),
         (
             "core.machine",
-            HomeKey::person(),
+            HomeKey::parse("workflow").expect("home"),
             As2Actor::Service,
-            vec!["core.person", "core.actor"],
+            vec!["core.actor"],
         ),
         (
             "core.profile",
@@ -74,7 +75,7 @@ fn core_has_the_kinds_of_the_cut_with_home_and_as2_type() {
         );
     }
     assert!(directory.resolve(&ActorKindKey::top()).is_some());
-    assert_eq!(directory.graph().nodes.len(), 8);
+    assert_eq!(directory.graph().nodes.len(), 11);
 }
 
 #[test]

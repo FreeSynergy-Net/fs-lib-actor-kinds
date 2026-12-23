@@ -18,6 +18,27 @@ fn host_with(kinds: &str) -> Built {
         .expect("a country kind never stops the host")
 }
 
+const MACHINE_NEVER: &str = "never = [\"can-log-in\", \"can-sign\", \"can-be-admin\", \"can-own\", \"can-be-member\", \"holds-grants\", \"acts-in-person\"]";
+
+/// A deployment core that dropped the machine's Never lines: the shipped core says Never already (a grant is then a
+/// conflict, see `machine_kinds.rs`); the floor in code holds even so.
+fn loose_core() -> String {
+    let text = SHIPPED.replacen(MACHINE_NEVER, "never = [\"can-log-in\"]", 1);
+    assert_ne!(text, SHIPPED);
+    text
+}
+
+fn host_loose(kinds: &str) -> Built {
+    let core = CorePackage::from_toml(&loose_core()).expect("core");
+    let mut packages = Packages::start(&core).expect("core");
+    packages
+        .add(&later(&format!("package = \"de\"\n{kinds}")))
+        .expect("taken");
+    packages
+        .build()
+        .expect("a country kind never stops the host")
+}
+
 fn kind(key: &str, extends: &str, says: &str) -> String {
     format!(
         "[[kind]]\nkey = \"{key}\"\nlabel = \"x\"\nextends = [\"{extends}\"]\n{says}\nas2 = \"Service\"\n"
@@ -45,7 +66,7 @@ fn the_two_abilities_are_registered_and_not_fixed() {
 
 #[test]
 fn a_machine_kind_cannot_act_in_person() {
-    let built = host_with(&kind(
+    let built = host_loose(&kind(
         "de.bot",
         "core.machine",
         "grant = [\"acts-in-person\"]",
@@ -60,7 +81,7 @@ fn a_kind_below_a_machine_kind_cannot_act_in_person_either() {
         kind("de.bot", "core.machine", "grant = []"),
         kind("de.deep", "de.bot", "grant = [\"acts-in-person\"]")
     );
-    let built = host_with(&kinds);
+    let built = host_loose(&kinds);
     assert!(built.kinds().resolve(&k("de.bot")).is_some());
     refused_for(&built, "de.deep", &Refusal::MachineActsInPerson);
 }
@@ -106,7 +127,7 @@ fn the_shipped_core_refuses_an_ai_kind_that_acts_in_person_as_a_conflict() {
 
 #[test]
 fn a_kind_extending_a_machine_cannot_hold_grants() {
-    let built = host_with(&kind(
+    let built = host_loose(&kind(
         "de.runner",
         "core.machine",
         "grant = [\"holds-grants\"]",
@@ -116,7 +137,7 @@ fn a_kind_extending_a_machine_cannot_hold_grants() {
 
 #[test]
 fn a_kind_that_breaks_both_lines_lists_both_reasons() {
-    let built = host_with(&kind(
+    let built = host_loose(&kind(
         "de.both",
         "core.machine",
         "grant = [\"holds-grants\", \"acts-in-person\"]",
@@ -170,15 +191,24 @@ fn a_human_kind_may_act_in_person_and_hold_grants() {
 
 #[test]
 fn a_core_that_lets_a_machine_act_in_person_stops_the_host() {
-    let text = SHIPPED.replacen(
+    let text = loose_core().replacen(
         "grant = [\"is-machine\"]",
         "grant = [\"is-machine\", \"acts-in-person\"]",
         1,
     );
-    assert_ne!(text, SHIPPED);
     match core_sample::stops(&text) {
         CoreRefused::KindRefused(refused) => {
-            assert_eq!(refused.kind(), &k("core.machine"));
+            // The machine itself and every run kind below it break the line; the host names one of them.
+            assert!(
+                [
+                    "core.machine",
+                    "core.workflow-run",
+                    "core.event-run",
+                    "core.build-run"
+                ]
+                .iter()
+                .any(|one| &k(one) == refused.kind())
+            );
             assert_eq!(refused.reasons(), [Refusal::MachineActsInPerson]);
         }
         other => panic!("{other}"),

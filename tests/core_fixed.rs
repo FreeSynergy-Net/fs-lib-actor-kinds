@@ -78,12 +78,27 @@ fn a_kind_below_two_carriers_is_refused() {
     let built = host_with(
         "[[kind]]\nkey = \"de.aim\"\nlabel = \"x\"\nextends = [\"core.ai\", \"core.machine\"]\nas2 = \"Service\"\n",
     );
-    // Below the machine it also holds the grants it gets from the AI: the machine floor says so too.
-    refused_for(
-        &built,
-        "de.aim",
-        &[Refusal::FixedNotCarried, Refusal::MachineHoldsGrants],
+    // The machine says Never to what the AI grants (holds-grants, can-be-member) and the two disagree on the home: the
+    // kind cannot be built at all, so it has no fixed ability of any carrier.
+    assert!(built.kinds().resolve(&k("de.aim")).is_none());
+    let one = built
+        .refused()
+        .iter()
+        .find(|r| r.kind() == &k("de.aim"))
+        .expect("listed");
+    assert!(
+        one.reasons().iter().any(
+            |r| matches!(r, Refusal::Conflict { ability, .. } if ability == &a("holds-grants"))
+        )
     );
+    assert!(
+        one.reasons()
+            .iter()
+            .any(|r| matches!(r, Refusal::HomeUndecided(..)))
+    );
+    for fixed in ["is-ai", "is-machine"] {
+        assert_ne!(built.kinds().has(&k("de.aim"), &a(fixed)), Answer::Yes);
+    }
 }
 
 #[test]
