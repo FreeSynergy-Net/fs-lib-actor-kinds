@@ -10,8 +10,8 @@ use fs_kernel_actor_kinds::{
     ActorFilter, ActorKindKey, As2Actor, Binding, HomeKey, KindDirectory, KindRulings, Missing,
 };
 use fs_kernel_decision::{Answer, Ruling};
+use fs_kernel_types::contract_name::CheckedName;
 use fs_lib_actor_kinds::{CorePackage, KindRegistry, Packages};
-use fs_types::contract_name::CheckedName;
 
 use core_sample::{SHIPPED, a, built, k};
 

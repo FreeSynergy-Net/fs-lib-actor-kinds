@@ -8,11 +8,11 @@
 //! let _ = fs_lib_actor_kinds::Packages::default();
 //! ```
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey, KindDirectory, KindRulings};
+use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey, HomeKey, KindDirectory, KindRulings};
 use fs_kernel_decision::Answer;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use crate::floor::Floor;
 use crate::homes::Homes;
@@ -22,6 +22,13 @@ use crate::{
     PackageRefused, Refusal,
 };
 
+/// Pattern: Value Object - the home a kind names itself, with the package it came from and the parents it extends.
+struct OwnHome {
+    package: PackageName,
+    home: HomeKey,
+    parents: Vec<ActorKindKey>,
+}
+
 /// Pattern: Builder - the registry with the packages taken so far. Every ability and kind key belongs to the package
 /// that first brought it.
 pub struct Packages {
@@ -29,6 +36,8 @@ pub struct Packages {
     abilities: BTreeMap<AbilityKey, PackageName>,
     kinds: BTreeMap<ActorKindKey, PackageName>,
     homes: Homes,
+    names: BTreeSet<PackageName>,
+    own_homes: BTreeMap<ActorKindKey, OwnHome>,
     core_kinds: Vec<ActorKindKey>,
 }
 
@@ -52,6 +61,8 @@ impl Packages {
             abilities: BTreeMap::new(),
             kinds: BTreeMap::new(),
             homes: Homes::default(),
+            names: BTreeSet::new(),
+            own_homes: BTreeMap::new(),
             core_kinds: core
                 .kinds()
                 .iter()
@@ -97,8 +108,12 @@ impl Packages {
             }
             new_abilities.insert(key.clone(), package.name().clone());
         }
+        if self.names.contains(package.name()) {
+            return Err(PackageRefused::PackageTaken(package.name().clone()));
+        }
         let new_homes = self.homes.admit(package)?;
         let mut new_kinds = BTreeMap::new();
+        let mut new_own = BTreeMap::new();
         for one in &kinds {
             let key = one.kind_key();
             if one.key() != key.as_str() {
@@ -115,6 +130,16 @@ impl Packages {
                 });
             }
             new_kinds.insert(key.clone(), package.name().clone());
+            if let Some(home) = one.home() {
+                new_own.insert(
+                    key.clone(),
+                    OwnHome {
+                        package: package.name().clone(),
+                        home,
+                        parents: one.extends().to_vec(),
+                    },
+                );
+            }
         }
         // Every key was checked above, so the registry takes all of them.
         for one in abilities {
@@ -130,6 +155,8 @@ impl Packages {
         self.abilities.extend(new_abilities);
         self.kinds.extend(new_kinds);
         self.homes.extend(new_homes);
+        self.own_homes.extend(new_own);
+        self.names.insert(package.name().clone());
         Ok(())
     }
 
@@ -165,6 +192,17 @@ impl Packages {
             // A kind lives only at a home that a loaded package declares (fail closed); the top kind has none.
             if one.home().is_some_and(|home| !self.homes.declares(&home)) {
                 reasons.push(Refusal::NoHome);
+            } else if let Some(own) = self.own_homes.get(&key) {
+                // A kind with no homed parent may name only its own package's home.
+                let homed = own.parents.iter().any(|parent| {
+                    built
+                        .kinds()
+                        .resolve(parent)
+                        .is_some_and(|p| p.home().is_some())
+                });
+                if !homed && !Homes::may_declare(&own.package, &own.home) {
+                    reasons.push(Refusal::HomeNotOwn(own.home.clone()));
+                }
             }
             if !Floor::kept_by(one) {
                 reasons.push(Refusal::FixedNotCarried);

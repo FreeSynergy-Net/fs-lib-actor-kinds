@@ -17,7 +17,7 @@ pub(crate) struct DataAbility {
 
 impl Keyed for DataAbility {
     fn key(&self) -> &str {
-        fs_types::contract_name::CheckedName::as_str(&self.key)
+        fs_kernel_types::contract_name::CheckedName::as_str(&self.key)
     }
 }
 

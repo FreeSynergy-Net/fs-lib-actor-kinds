@@ -32,7 +32,16 @@ pub enum PackageRefused {
     },
     /// A kind that is not in the package's own namespace (`<name>.`): no package may bring a kind of another.
     OutsideNamespace(ActorKindKey),
-    /// The package declares a home that is not its own module (and it is not the core): a home belongs to the module
+    /// The installer recorded one package but the file says it is another.
+    NameMismatch {
+        /// The installed identity.
+        installed: PackageName,
+        /// The name the file gave itself.
+        file: PackageName,
+    },
+    /// A package of this name is already taken: a name is never first come, first served by a second file.
+    PackageTaken(PackageName),
+    /// The package declares a home that is not its own name (and it is not the core): a home belongs to the module
     /// of that name.
     HomeForeign(HomeKey),
     /// The home is already declared by another package.
@@ -58,6 +67,13 @@ impl fmt::Display for PackageRefused {
             }
             Self::KindTaken { kind, by } => write!(f, "package-kind-taken: {kind} by {by}"),
             Self::OutsideNamespace(kind) => write!(f, "package-outside-namespace: {kind}"),
+            Self::NameMismatch { installed, file } => {
+                write!(
+                    f,
+                    "package-name-mismatch: installed {installed}, file {file}"
+                )
+            }
+            Self::PackageTaken(name) => write!(f, "package-taken: {name}"),
             Self::HomeForeign(home) => write!(f, "package-home-foreign: {home}"),
             Self::HomeTaken { home, by } => write!(f, "package-home-taken: {home} by {by}"),
             Self::AbilityKeyMismatch(ability) => {

@@ -84,6 +84,17 @@ impl<'a> Declared<'a> {
             }
         }
 
+        // A kind with homed parents lives where they live: its own home may only choose between theirs.
+        if let Some(own) = self.kind.home() {
+            let parent_homes: Vec<_> = self
+                .parents
+                .iter()
+                .filter_map(|parent| done.get(parent).and_then(ResolvedKind::home))
+                .collect();
+            if !parent_homes.is_empty() && !parent_homes.contains(&own) {
+                reasons.push(Refusal::HomeOverridesParent(own));
+            }
+        }
         let home = self.inherited(self.kind.home(), done, ResolvedKind::home);
         let home = home.unwrap_or_else(|(a, b)| {
             reasons.push(Refusal::HomeUndecided(a, b));

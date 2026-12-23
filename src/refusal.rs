@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey};
+use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey, HomeKey};
 
 /// Pattern: Value Object - a way through the graph, from a kind to one it extends.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -74,6 +74,10 @@ pub enum Refusal {
     NoHome,
     /// These two parents have different homes and the kind declares none.
     HomeUndecided(ActorKindKey, ActorKindKey),
+    /// The kind names a home that none of its parents has: a kind with homed parents lives where they live.
+    HomeOverridesParent(HomeKey),
+    /// The kind has no homed parent and names a home that is not its package's own (the core: not a home of the floor).
+    HomeNotOwn(HomeKey),
     /// No `ActivityStreams` 2.0 type, neither its own nor from a parent.
     NoAs2,
     /// These two parents have different `ActivityStreams` 2.0 types and the kind declares none.
@@ -103,6 +107,8 @@ impl fmt::Display for Refusal {
             Self::AiActsInPerson => f.write_str("kind-ai-acts-in-person"),
             Self::MachineHoldsGrants => f.write_str("kind-machine-holds-grants"),
             Self::NoHome => f.write_str("kind-no-home"),
+            Self::HomeOverridesParent(home) => write!(f, "kind-home-overrides-parent: {home}"),
+            Self::HomeNotOwn(home) => write!(f, "kind-home-not-own: {home}"),
             Self::NoAs2 => f.write_str("kind-no-as2"),
             Self::HomeUndecided(a, b) => write!(f, "kind-home-undecided: {a}, {b}"),
             Self::As2Undecided(a, b) => write!(f, "kind-as2-undecided: {a}, {b}"),

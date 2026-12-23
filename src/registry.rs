@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use fs_kernel_actor_kinds::{Ability, ActorKind, ActorKindKey, Extends};
 use fs_kernel_registry::{Refused, Registry};
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use crate::abilities::Abilities;
 use crate::declared::{All, Declared, Done};

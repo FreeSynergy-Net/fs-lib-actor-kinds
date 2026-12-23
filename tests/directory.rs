@@ -13,9 +13,9 @@ use fs_kernel_actor_kinds::{
     KindRulings, MemberCount, Missing, StateHeld, StateKey, Step, TrackKey,
 };
 use fs_kernel_decision::{Answer, Reasons, Ruling};
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::{BasicValue, Date};
 use fs_lib_actor_kinds::ResolvedKinds;
-use fs_types::contract_name::CheckedName;
-use fs_types::{BasicValue, Date};
 
 fn samples() -> Vec<Sample> {
     let person = || vec![kind("person")];

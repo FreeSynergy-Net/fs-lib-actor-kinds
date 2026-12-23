@@ -4,8 +4,8 @@
 //! only objects.
 
 use fs_kernel_actor_kinds::{Ability, AbilitySays, ActorKind, ActorKindKey, HomeKey, TextKey};
-use fs_types::TypeProblem;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::CheckedName;
 
 use crate::data::{AbilityData, KindData, PackageData};
 use crate::data_ability::DataAbility;
@@ -17,26 +17,36 @@ use crate::{Package, PackageName, PackageRefused};
 #[derive(Clone)]
 pub struct DataPackage {
     name: PackageName,
-    module: Option<HomeKey>,
     homes: Vec<HomeKey>,
     abilities: Vec<DataAbility>,
     kinds: Vec<DataKind>,
 }
 
 impl DataPackage {
-    /// Reads a package file.
+    /// Reads the package file of the package the installer recorded as `installed`. The identity comes from the
+    /// installer or catalog (signed where a signed entry exists), never from a word the file says about itself; the
+    /// package's name, and so the one home it may declare, is `installed`.
     ///
     /// # Errors
     /// [`PackageRefused::Unreadable`]: not the TOML of a package, or a key of it is not a well-formed key.
-    pub fn from_toml(text: &str) -> Result<Self, PackageRefused> {
+    /// [`PackageRefused::NameMismatch`]: the file says it is another package than the installed one.
+    pub fn parse(installed: PackageName, text: &str) -> Result<Self, PackageRefused> {
+        let package = Self::from_file(text)?;
+        if package.name == installed {
+            Ok(package)
+        } else {
+            Err(PackageRefused::NameMismatch {
+                installed,
+                file: package.name,
+            })
+        }
+    }
+
+    /// Reads a file whose identity is the file's own word: only for what ships inside this library (the core).
+    pub(crate) fn from_file(text: &str) -> Result<Self, PackageRefused> {
         let data: PackageData =
             toml::from_str(text).map_err(|why| PackageRefused::Unreadable(why.to_string()))?;
         let name = key(&data.package, PackageName::parse)?;
-        let module = data
-            .module
-            .as_deref()
-            .map(|text| key(text, HomeKey::parse))
-            .transpose()?;
         let homes = data
             .home
             .iter()
@@ -46,7 +56,6 @@ impl DataPackage {
         let kinds = data.kind.iter().map(kind).collect::<Result<_, _>>()?;
         Ok(Self {
             name,
-            module,
             homes,
             abilities,
             kinds,
@@ -99,10 +108,6 @@ fn kind(data: &KindData) -> Result<DataKind, PackageRefused> {
 impl Package for DataPackage {
     fn name(&self) -> &PackageName {
         &self.name
-    }
-
-    fn module(&self) -> Option<HomeKey> {
-        self.module.clone()
     }
 
     fn homes(&self) -> Vec<HomeKey> {

@@ -5,8 +5,8 @@ mod core_sample;
 use core_sample::{SHIPPED, a, core, core_without, k, later, stops};
 use fs_kernel_actor_kinds::{Binding, KindDirectory, KindRulings};
 use fs_kernel_decision::Answer;
+use fs_kernel_types::contract_name::CheckedName;
 use fs_lib_actor_kinds::{CoreRefused, PackageName, PackageRefused, Packages, Refusal};
-use fs_types::contract_name::CheckedName;
 
 #[test]
 fn a_refused_core_stops_the_host() {
@@ -87,7 +87,7 @@ fn a_later_package_cannot_override_a_fixed_ability_or_a_core_kind() {
     let twice = one.clone();
     assert!(matches!(
         packages.add(&twice),
-        Err(PackageRefused::KindTaken { .. })
+        Err(PackageRefused::PackageTaken(_))
     ));
 
     // Nothing of the refused package was taken: `de-extra` is unknown, `is-ai` is still fixed.

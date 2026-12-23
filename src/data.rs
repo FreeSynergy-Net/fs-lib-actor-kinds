@@ -11,8 +11,6 @@ use crate::words::As2Word;
 #[serde(deny_unknown_fields)]
 pub(crate) struct PackageData {
     pub(crate) package: String,
-    /// The module this package stands for: the only home it may declare (the core declares the homes of the floor).
-    pub(crate) module: Option<String>,
     #[serde(default)]
     pub(crate) home: Vec<HomeData>,
     #[serde(default)]

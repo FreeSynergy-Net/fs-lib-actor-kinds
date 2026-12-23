@@ -11,8 +11,8 @@ use fs_kernel_actor_kinds::{
     TextKey,
 };
 use fs_kernel_registry::Keyed;
+use fs_kernel_types::contract_name::CheckedName;
 use fs_lib_actor_kinds::Refusal;
-use fs_types::contract_name::CheckedName;
 
 #[test]
 fn a_kind_speaking_about_an_unregistered_ability_is_refused() {

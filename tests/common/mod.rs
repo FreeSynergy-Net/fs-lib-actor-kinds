@@ -11,8 +11,8 @@ use fs_kernel_actor_kinds::{
 };
 use fs_kernel_decision::{ReasonCode, Reasons, Ruling};
 use fs_kernel_registry::Keyed;
+use fs_kernel_types::contract_name::{CheckedName, CommandKey};
 use fs_lib_actor_kinds::KindRegistry;
-use fs_types::contract_name::{CheckedName, CommandKey};
 
 pub fn kind(name: &str) -> ActorKindKey {
     ActorKindKey::parse(&format!("t.{name}")).expect("sample key")

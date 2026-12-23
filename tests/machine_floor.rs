@@ -277,3 +277,22 @@ fn an_unknown_kind_fails_closed_for_every_ability() {
         );
     }
 }
+
+#[test]
+fn the_code_floor_fires_when_the_homes_agree() {
+    // M4: the machine and its child live at the same home, so no home refusal can hide the floor line.
+    let built = host_loose(&format!(
+        "{}{}",
+        kind("de.fine", "core.machine", "grant = []"),
+        kind("de.runner", "core.machine", "grant = [\"holds-grants\"]")
+    ));
+    let home = |key: &str| {
+        built
+            .kinds()
+            .resolve(&k(key))
+            .and_then(fs_kernel_actor_kinds::ResolvedKind::home)
+    };
+    assert_eq!(home("core.machine"), home("de.fine"));
+    assert!(home("de.fine").is_some());
+    refused_for(&built, "de.runner", &Refusal::MachineHoldsGrants);
+}

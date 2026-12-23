@@ -3,8 +3,8 @@
 #![allow(dead_code)] // each test file uses its own part
 
 use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey};
-use fs_lib_actor_kinds::{Built, CorePackage, CoreRefused, DataPackage, Packages};
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
+use fs_lib_actor_kinds::{Built, CorePackage, CoreRefused, DataPackage, PackageName, Packages};
 
 pub const SHIPPED: &str = include_str!("../../data/core.toml");
 
@@ -27,8 +27,14 @@ pub fn built() -> Built {
         .expect("built")
 }
 
+/// A package whose installed identity is the name its own file gives (the loader's job in a real host).
 pub fn later(text: &str) -> DataPackage {
-    DataPackage::from_toml(text).expect("sample package")
+    let name = text
+        .lines()
+        .find_map(|line| line.strip_prefix("package = \""))
+        .and_then(|rest| rest.strip_suffix('"'))
+        .expect("a package line");
+    DataPackage::parse(PackageName::parse(name).expect("name"), text).expect("sample package")
 }
 
 pub fn core_without(text: &str) -> String {

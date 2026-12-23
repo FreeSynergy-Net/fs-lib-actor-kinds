@@ -6,8 +6,8 @@ mod core_sample;
 use core_sample::{a, built, core, k, later};
 use fs_kernel_actor_kinds::{HomeKey, KindDirectory, KindRulings};
 use fs_kernel_decision::Answer;
+use fs_kernel_types::contract_name::CheckedName;
 use fs_lib_actor_kinds::Packages;
-use fs_types::contract_name::CheckedName;
 
 const MACHINE_KINDS: [&str; 4] = [
     "core.machine",

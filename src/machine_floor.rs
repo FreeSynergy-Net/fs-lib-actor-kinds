@@ -5,7 +5,7 @@
 
 use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey, ResolvedKind};
 use fs_kernel_decision::Answer;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use crate::Refusal;
 

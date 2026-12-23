@@ -6,8 +6,8 @@
 use std::fmt;
 
 use fs_kernel_actor_kinds::{Ability, ActorKind, ActorKindKey, HomeKey};
-use fs_types::TypeProblem;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::CheckedName;
 
 /// Pattern: Value Object - the name of a package (`core`, `de`): the first part of every kind key it may bring.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -69,13 +69,9 @@ pub trait Package: Send + Sync {
     /// The name; every kind of the package is `<name>.<something>`.
     fn name(&self) -> &PackageName;
 
-    /// The module this package stands for, as the sheets write its name: the only home it may declare. `None`: it
-    /// stands for no module and declares no home (the core is the exception, its homes are fixed by the floor).
-    fn module(&self) -> Option<HomeKey> {
-        None
-    }
-
-    /// The homes it declares: modules that own kinds. A kind's home must be declared by a loaded package.
+    /// The homes it declares: modules that own kinds. The only home a package may declare is its own name (its
+    /// INSTALLED identity, the module of that name); the core declares the homes of the floor. A kind's home must be
+    /// declared by a loaded package.
     fn homes(&self) -> Vec<HomeKey> {
         Vec::new()
     }

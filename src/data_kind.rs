@@ -6,7 +6,7 @@ use fs_kernel_actor_kinds::{
     AbilitySays, ActorKind, ActorKindKey, As2Actor, HomeKey, TextKey, TrackKey,
 };
 use fs_kernel_registry::Keyed;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 /// Pattern: Registry entry - a kind read from data.
 #[derive(Clone)]

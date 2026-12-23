@@ -8,8 +8,8 @@ use fs_kernel_actor_kinds::{
 };
 use fs_kernel_decision::{Answer, Ruling};
 use fs_kernel_registry::Refused;
+use fs_kernel_types::contract_name::CheckedName;
 use fs_lib_actor_kinds::{Built, Refusal};
-use fs_types::contract_name::CheckedName;
 
 fn build(kinds: &[Sample]) -> Built {
     let mut registry = registry();

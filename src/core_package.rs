@@ -27,7 +27,7 @@ impl CorePackage {
     /// # Errors
     /// [`CoreRefused`]: not a package file, or not named `core`.
     pub fn from_toml(text: &str) -> Result<Self, CoreRefused> {
-        let package = DataPackage::from_toml(text).map_err(CoreRefused::Package)?;
+        let package = DataPackage::from_file(text).map_err(CoreRefused::Package)?;
         if package.name() == &PackageName::core() {
             Ok(Self(package))
         } else {

@@ -4,7 +4,7 @@
 
 use fs_kernel_actor_kinds::{Ability, AbilityKey};
 use fs_kernel_registry::{Refused, Registry};
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 /// Pattern: Registry - key -> ability.
 #[derive(Debug, Default)]

@@ -5,7 +5,7 @@
 
 use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey, HomeKey, ResolvedKind};
 use fs_kernel_decision::Answer;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 /// Pattern: Specification - which abilities are what an actor IS, and which core kind carries each.
 pub(crate) struct Floor;

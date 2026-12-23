@@ -6,10 +6,10 @@ mod core_sample;
 use core_sample::{SHIPPED, a, core, k, later};
 use fs_kernel_actor_kinds::{Binding, KindDirectory, KindRulings};
 use fs_kernel_decision::Answer;
+use fs_kernel_types::contract_name::CheckedName;
 use fs_lib_actor_kinds::{
     CorePackage, CoreRefused, PackageName, PackageRefused, Packages, Refusal,
 };
-use fs_types::contract_name::CheckedName;
 
 /// A package `de` with the kinds `kinds` (TOML text of `[[kind]]` blocks), taken after the shipped core.
 fn host_with(kinds: &str) -> fs_lib_actor_kinds::Built {
