@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use fs_kernel_actor_kinds::{
     Ability, AbilityKey, AbilitySays, ActorFacts, ActorKind, ActorKindKey, As2Actor, Binding,
-    Consequence, Home, KindRule, KindRuling, MemberCount, Missing, StateHeld, Step, TextKey,
+    Consequence, HomeKey, KindRule, KindRuling, MemberCount, Missing, StateHeld, Step, TextKey,
     TrackKey, Warnings,
 };
 use fs_kernel_decision::{ReasonCode, Reasons, Ruling};
@@ -89,7 +89,7 @@ pub struct Sample {
     pub registry_key: String,
     key: ActorKindKey,
     pub parents: Vec<ActorKindKey>,
-    home: Option<Home>,
+    home: Option<HomeKey>,
     as2: Option<As2Actor>,
     says: Vec<AbilitySays>,
     tracks: Vec<TrackKey>,
@@ -111,17 +111,19 @@ impl Sample {
     }
 
     /// A home, and the AS2 type that goes with it (every kind needs both); `as2` may change the type after.
-    pub fn home(mut self, home: Home) -> Self {
+    pub fn home(mut self, home: HomeKey) -> Self {
+        let as2 = if home == HomeKey::group() {
+            As2Actor::Group
+        } else {
+            As2Actor::Person
+        };
         self.home = Some(home);
-        self.as2 = Some(match home {
-            Home::Group => As2Actor::Group,
-            Home::Person => As2Actor::Person,
-        });
+        self.as2 = Some(as2);
         self
     }
 
     /// A home and no AS2 type: the kind a registry must refuse.
-    pub fn home_without_as2(mut self, home: Home) -> Self {
+    pub fn home_without_as2(mut self, home: HomeKey) -> Self {
         self.home = Some(home);
         self
     }
@@ -176,8 +178,8 @@ impl ActorKind for Sample {
         TextKey::parse("actor-kind.sample").expect("sample key")
     }
 
-    fn home(&self) -> Option<Home> {
-        self.home
+    fn home(&self) -> Option<HomeKey> {
+        self.home.clone()
     }
 
     fn as2_type(&self) -> Option<As2Actor> {

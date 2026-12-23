@@ -9,8 +9,8 @@ use fs_kernel_actor_kinds::conformance::{
     check_try_step,
 };
 use fs_kernel_actor_kinds::{
-    ActorFacts, ActorFilter, ActorKindKey, As2Actor, Home, KindChange, KindDirectory, KindRulings,
-    MemberCount, Missing, StateHeld, StateKey, Step, TrackKey,
+    ActorFacts, ActorFilter, ActorKindKey, As2Actor, HomeKey, KindChange, KindDirectory,
+    KindRulings, MemberCount, Missing, StateHeld, StateKey, Step, TrackKey,
 };
 use fs_kernel_decision::{Answer, Reasons, Ruling};
 use fs_lib_actor_kinds::ResolvedKinds;
@@ -21,7 +21,7 @@ fn samples() -> Vec<Sample> {
     let person = || vec![kind("person")];
     vec![
         Sample::new(kind("person"), &[top()])
-            .home(Home::Person)
+            .home(HomeKey::person())
             .as2(As2Actor::Person)
             .grant("can-be-member"),
         Sample::new(kind("human"), &person())
@@ -37,14 +37,14 @@ fn samples() -> Vec<Sample> {
             .grant("is-machine")
             .never("can-sign"),
         Sample::new(kind("group"), &[top()])
-            .home(Home::Group)
+            .home(HomeKey::group())
             .as2(As2Actor::Group)
             .grant("has-members")
             .grant("can-be-member")
             .track("registration")
             .ruling(warn("warn.group")),
         Sample::new(kind("legal"), &[kind("person"), kind("group")])
-            .home(Home::Group)
+            .home(HomeKey::group())
             .as2(As2Actor::Organization)
             .grant("can-sign"),
         Sample::new(kind("gmbh"), &[kind("legal")]),

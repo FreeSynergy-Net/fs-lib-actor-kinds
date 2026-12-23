@@ -7,7 +7,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use common::{Can, Sample, ability, kind, registry, top};
 use fs_kernel_actor_kinds::{
-    Ability, AbilityKey, ActorKind, ActorKindKey, As2Actor, Binding, Home, KindDirectory, TextKey,
+    Ability, AbilityKey, ActorKind, ActorKindKey, As2Actor, Binding, HomeKey, KindDirectory,
+    TextKey,
 };
 use fs_kernel_registry::Keyed;
 use fs_lib_actor_kinds::Refusal;
@@ -25,13 +26,13 @@ fn a_kind_speaking_about_an_unregistered_ability_is_refused() {
         .expect("free key");
     for one in [
         Sample::new(kind("grants"), &[top()])
-            .home(Home::Person)
+            .home(HomeKey::person())
             .grant("nobody-knows"),
         Sample::new(kind("nevers"), &[top()])
-            .home(Home::Person)
+            .home(HomeKey::person())
             .never("can-sgin"),
         Sample::new(kind("filed"), &[top()])
-            .home(Home::Person)
+            .home(HomeKey::person())
             .grant("misfiled"),
         Sample::new(kind("under"), &[kind("grants")]),
     ] {
@@ -108,8 +109,8 @@ impl ActorKind for Renaming {
         TextKey::parse("actor-kind.sample").expect("sample key")
     }
 
-    fn home(&self) -> Option<Home> {
-        Some(Home::Person)
+    fn home(&self) -> Option<HomeKey> {
+        Some(HomeKey::person())
     }
 
     fn as2_type(&self) -> Option<As2Actor> {

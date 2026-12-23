@@ -4,7 +4,7 @@
 
 use std::{error::Error, fmt};
 
-use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey};
+use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey, HomeKey};
 
 use crate::{KindRefused, PackageName};
 
@@ -32,6 +32,16 @@ pub enum PackageRefused {
     },
     /// A kind that is not in the package's own namespace (`<name>.`): no package may bring a kind of another.
     OutsideNamespace(ActorKindKey),
+    /// The package declares a home that is not its own module (and it is not the core): a home belongs to the module
+    /// of that name.
+    HomeForeign(HomeKey),
+    /// The home is already declared by another package.
+    HomeTaken {
+        /// The home.
+        home: HomeKey,
+        /// The package that declared it first.
+        by: PackageName,
+    },
     /// An ability whose registry key is not its ability key.
     AbilityKeyMismatch(AbilityKey),
     /// A kind whose registry key is not its kind key.
@@ -48,6 +58,8 @@ impl fmt::Display for PackageRefused {
             }
             Self::KindTaken { kind, by } => write!(f, "package-kind-taken: {kind} by {by}"),
             Self::OutsideNamespace(kind) => write!(f, "package-outside-namespace: {kind}"),
+            Self::HomeForeign(home) => write!(f, "package-home-foreign: {home}"),
+            Self::HomeTaken { home, by } => write!(f, "package-home-taken: {home} by {by}"),
             Self::AbilityKeyMismatch(ability) => {
                 write!(f, "package-ability-key-mismatch: {ability}")
             }
@@ -69,6 +81,8 @@ pub enum CoreRefused {
     Package(PackageRefused),
     /// A fixed ability (what an actor IS) is not declared, so a country could declare it as it likes.
     FixedAbilityMissing(AbilityKey),
+    /// The core does not declare a home of the floor, so a country could declare it as it likes.
+    FloorHomeMissing(HomeKey),
     /// A core kind could not be built.
     KindRefused(KindRefused),
     /// A core kind has a fixed ability it does not get from its carrier, or more than one.
@@ -90,6 +104,7 @@ impl fmt::Display for CoreRefused {
             Self::FixedAbilityMissing(ability) => {
                 write!(f, "core-fixed-ability-missing: {ability}")
             }
+            Self::FloorHomeMissing(home) => write!(f, "core-floor-home-missing: {home}"),
             Self::KindRefused(refused) => {
                 write!(
                     f,

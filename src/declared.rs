@@ -142,7 +142,7 @@ impl<'a> Declared<'a> {
     }
 
     /// The own value, else the one the parents agree on; `Err` names two parents that disagree.
-    fn inherited<T: Copy + PartialEq>(
+    fn inherited<T: Clone + PartialEq>(
         &self,
         own: Option<T>,
         done: &Done,
@@ -156,10 +156,10 @@ impl<'a> Declared<'a> {
             let Some(value) = done.get(parent).and_then(of) else {
                 continue;
             };
-            match agreed {
+            match &agreed {
                 None => agreed = Some((parent, value)),
-                Some((first, other)) if other != value => {
-                    return Err((first.clone(), parent.clone()));
+                Some((first, other)) if *other != value => {
+                    return Err(((*first).clone(), parent.clone()));
                 }
                 Some(_) => {}
             }

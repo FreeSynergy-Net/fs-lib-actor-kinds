@@ -7,7 +7,7 @@ mod core_sample;
 
 use common::Someone;
 use fs_kernel_actor_kinds::{
-    ActorFilter, ActorKindKey, As2Actor, Binding, Home, KindDirectory, KindRulings, Missing,
+    ActorFilter, ActorKindKey, As2Actor, Binding, HomeKey, KindDirectory, KindRulings, Missing,
 };
 use fs_kernel_decision::{Answer, Ruling};
 use fs_lib_actor_kinds::{CorePackage, KindRegistry, Packages};
@@ -22,43 +22,43 @@ fn core_has_the_kinds_of_the_cut_with_home_and_as2_type() {
     let table = [
         (
             "core.person",
-            Home::Person,
+            HomeKey::person(),
             As2Actor::Person,
             vec!["core.actor"],
         ),
         (
             "core.human",
-            Home::Person,
+            HomeKey::person(),
             As2Actor::Person,
             vec!["core.person", "core.actor"],
         ),
         (
             "core.ai",
-            Home::Person,
+            HomeKey::person(),
             As2Actor::Application,
             vec!["core.person", "core.actor"],
         ),
         (
             "core.machine",
-            Home::Person,
+            HomeKey::person(),
             As2Actor::Service,
             vec!["core.person", "core.actor"],
         ),
         (
             "core.profile",
-            Home::Person,
+            HomeKey::person(),
             As2Actor::Person,
             vec!["core.person", "core.actor"],
         ),
         (
             "core.group",
-            Home::Group,
+            HomeKey::group(),
             As2Actor::Group,
             vec!["core.actor"],
         ),
         (
             "core.legal-person",
-            Home::Group,
+            HomeKey::group(),
             As2Actor::Organization,
             vec!["core.person", "core.actor", "core.group"],
         ),

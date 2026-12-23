@@ -3,7 +3,7 @@
 //! Pattern: Abstract Factory over data - the file is read once, every key is checked once at this edge; from there on
 //! only objects.
 
-use fs_kernel_actor_kinds::{Ability, AbilitySays, ActorKind, ActorKindKey, TextKey};
+use fs_kernel_actor_kinds::{Ability, AbilitySays, ActorKind, ActorKindKey, HomeKey, TextKey};
 use fs_types::TypeProblem;
 use fs_types::contract_name::CheckedName;
 
@@ -17,6 +17,8 @@ use crate::{Package, PackageName, PackageRefused};
 #[derive(Clone)]
 pub struct DataPackage {
     name: PackageName,
+    module: Option<HomeKey>,
+    homes: Vec<HomeKey>,
     abilities: Vec<DataAbility>,
     kinds: Vec<DataKind>,
 }
@@ -30,10 +32,22 @@ impl DataPackage {
         let data: PackageData =
             toml::from_str(text).map_err(|why| PackageRefused::Unreadable(why.to_string()))?;
         let name = key(&data.package, PackageName::parse)?;
+        let module = data
+            .module
+            .as_deref()
+            .map(|text| key(text, HomeKey::parse))
+            .transpose()?;
+        let homes = data
+            .home
+            .iter()
+            .map(|one| key(&one.key, HomeKey::parse))
+            .collect::<Result<_, _>>()?;
         let abilities = data.ability.iter().map(ability).collect::<Result<_, _>>()?;
         let kinds = data.kind.iter().map(kind).collect::<Result<_, _>>()?;
         Ok(Self {
             name,
+            module,
+            homes,
             abilities,
             kinds,
         })
@@ -67,7 +81,11 @@ fn kind(data: &KindData) -> Result<DataKind, PackageRefused> {
         key: key(&data.key, ActorKindKey::parse)?,
         label: key(&data.label, TextKey::parse)?,
         extends: keys(&data.extends, ActorKindKey::parse)?,
-        home: data.home.map(Into::into),
+        home: data
+            .home
+            .as_deref()
+            .map(|text| key(text, HomeKey::parse))
+            .transpose()?,
         as2: data.as2.map(Into::into),
         says: grants
             .into_iter()
@@ -81,6 +99,14 @@ fn kind(data: &KindData) -> Result<DataKind, PackageRefused> {
 impl Package for DataPackage {
     fn name(&self) -> &PackageName {
         &self.name
+    }
+
+    fn module(&self) -> Option<HomeKey> {
+        self.module.clone()
+    }
+
+    fn homes(&self) -> Vec<HomeKey> {
+        self.homes.clone()
     }
 
     fn abilities(&self) -> Vec<Box<dyn Ability>> {

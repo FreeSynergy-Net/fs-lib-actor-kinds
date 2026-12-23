@@ -3,7 +3,9 @@
 mod common;
 
 use common::{Sample, Someone, ability, command, kind, registry, top};
-use fs_kernel_actor_kinds::{ActorKindKey, As2Actor, Extends, Home, KindDirectory, Step, TrackKey};
+use fs_kernel_actor_kinds::{
+    ActorKindKey, As2Actor, Extends, HomeKey, KindDirectory, Step, TrackKey,
+};
 use fs_kernel_decision::{Answer, Ruling};
 use fs_kernel_registry::Refused;
 use fs_lib_actor_kinds::{Built, Refusal};
@@ -31,7 +33,7 @@ fn reasons<'a>(built: &'a Built, of: &ActorKindKey) -> &'a [Refusal] {
 fn diamond() -> Vec<Sample> {
     vec![
         Sample::new(kind("base"), &[top()])
-            .home(Home::Person)
+            .home(HomeKey::person())
             .as2(As2Actor::Person)
             .grant("can-be-member")
             .track("registration")
@@ -53,7 +55,7 @@ fn diamond_has_each_ancestor_once_in_declaration_order_depth_first() {
         join.ancestors(),
         [kind("left"), kind("base"), top(), kind("right")]
     );
-    assert_eq!(join.home(), Some(Home::Person));
+    assert_eq!(join.home(), Some(HomeKey::person()));
     assert_eq!(join.as2_type(), Some(As2Actor::Person));
     assert_eq!(join.has(&ability("can-be-member")), Answer::Yes);
     assert_eq!(join.has(&ability("can-sign")), Answer::Yes);
@@ -86,7 +88,7 @@ fn conflict(of: &Refusal) -> (String, String, String) {
 #[test]
 fn grant_and_never_across_parents_is_refused_with_both_paths() {
     let built = build(&[
-        Sample::new(kind("base"), &[top()]).home(Home::Person),
+        Sample::new(kind("base"), &[top()]).home(HomeKey::person()),
         Sample::new(kind("signer"), &[kind("base")]).grant("can-sign"),
         Sample::new(kind("mid"), &[kind("signer")]),
         Sample::new(kind("mute"), &[kind("base")]).never("can-sign"),
@@ -115,10 +117,10 @@ fn grant_and_never_across_parents_is_refused_with_both_paths() {
 fn a_child_never_overrides_a_parent_either_way() {
     let built = build(&[
         Sample::new(kind("signer"), &[top()])
-            .home(Home::Person)
+            .home(HomeKey::person())
             .grant("can-sign"),
         Sample::new(kind("mute"), &[top()])
-            .home(Home::Person)
+            .home(HomeKey::person())
             .never("can-sign"),
         Sample::new(kind("takes"), &[kind("signer")]).never("can-sign"),
         Sample::new(kind("gives"), &[kind("mute")]).grant("can-sign"),
@@ -138,12 +140,12 @@ fn a_child_never_overrides_a_parent_either_way() {
 #[test]
 fn cycles_are_refused_and_so_is_what_extends_them() {
     let built = build(&[
-        Sample::new(kind("a"), &[top(), kind("b")]).home(Home::Person),
+        Sample::new(kind("a"), &[top(), kind("b")]).home(HomeKey::person()),
         Sample::new(kind("b"), &[kind("c")]),
         Sample::new(kind("c"), &[kind("a"), kind("nobody")]),
         Sample::new(kind("me"), &[kind("me")]),
         Sample::new(kind("below"), &[kind("a")]),
-        Sample::new(kind("fine"), &[top()]).home(Home::Group),
+        Sample::new(kind("fine"), &[top()]).home(HomeKey::group()),
     ]);
     for (name, way) in [
         ("a", "t.a > t.b > t.c > t.a"),
@@ -168,15 +170,15 @@ fn parents_that_disagree_need_an_own_home_and_as2_type() {
     let parents = [kind("one"), kind("many")];
     let built = build(&[
         Sample::new(kind("one"), &[top()])
-            .home(Home::Person)
+            .home(HomeKey::person())
             .as2(As2Actor::Person),
         Sample::new(kind("many"), &[top()])
-            .home(Home::Group)
+            .home(HomeKey::group())
             .as2(As2Actor::Group),
         Sample::new(kind("silent"), &parents),
-        Sample::new(kind("half"), &parents).home_without_as2(Home::Group),
+        Sample::new(kind("half"), &parents).home_without_as2(HomeKey::group()),
         Sample::new(kind("legal"), &parents)
-            .home(Home::Group)
+            .home(HomeKey::group())
             .as2(As2Actor::Organization),
     ]);
     assert_eq!(
@@ -191,19 +193,19 @@ fn parents_that_disagree_need_an_own_home_and_as2_type() {
         [Refusal::As2Undecided(kind("one"), kind("many"))]
     );
     let legal = built.kinds().resolve(&kind("legal")).expect("declared");
-    assert_eq!(legal.home(), Some(Home::Group));
+    assert_eq!(legal.home(), Some(HomeKey::group()));
     assert_eq!(legal.as2_type(), Some(As2Actor::Organization));
 }
 
 #[test]
 fn broken_declarations_are_refused() {
-    let mut wrong = Sample::new(kind("wrong"), &[top()]).home(Home::Person);
+    let mut wrong = Sample::new(kind("wrong"), &[top()]).home(HomeKey::person());
     wrong.registry_key = "t.other".into();
     let built = build(&[
         wrong,
-        Sample::new(kind("loose"), &[]).home(Home::Person),
+        Sample::new(kind("loose"), &[]).home(HomeKey::person()),
         Sample::new(kind("homeless"), &[top()]).as2(As2Actor::Person),
-        Sample::new(kind("typeless"), &[top()]).home_without_as2(Home::Person),
+        Sample::new(kind("typeless"), &[top()]).home_without_as2(HomeKey::person()),
         Sample::new(kind("bare"), &[top()]),
         Sample::new(kind("orphan"), &[kind("nobody")]),
         Sample::new(kind("after"), &[kind("wrong")]),

@@ -2,7 +2,7 @@
 //!
 //! Pattern: Abstract Factory over data - the shipped default is a data file; the floor of what it may not do is code.
 
-use fs_kernel_actor_kinds::{Ability, ActorKind};
+use fs_kernel_actor_kinds::{Ability, ActorKind, HomeKey};
 
 use crate::{CoreRefused, DataPackage, Package, PackageName, PackageRefused};
 
@@ -39,6 +39,10 @@ impl CorePackage {
 impl Package for CorePackage {
     fn name(&self) -> &PackageName {
         self.0.name()
+    }
+
+    fn homes(&self) -> Vec<HomeKey> {
+        self.0.homes()
     }
 
     fn abilities(&self) -> Vec<Box<dyn Ability>> {

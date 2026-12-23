@@ -24,6 +24,7 @@ mod data_kind;
 mod data_package;
 mod declared;
 mod floor;
+mod homes;
 mod machine_floor;
 mod package;
 mod package_refused;

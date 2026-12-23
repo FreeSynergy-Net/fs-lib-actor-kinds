@@ -15,6 +15,7 @@ use fs_kernel_decision::Answer;
 use fs_types::contract_name::CheckedName;
 
 use crate::floor::Floor;
+use crate::homes::Homes;
 use crate::machine_floor::MachineFloor;
 use crate::{
     Built, CorePackage, CoreRefused, KindRefused, KindRegistry, Package, PackageName,
@@ -27,6 +28,7 @@ pub struct Packages {
     registry: KindRegistry,
     abilities: BTreeMap<AbilityKey, PackageName>,
     kinds: BTreeMap<ActorKindKey, PackageName>,
+    homes: Homes,
     core_kinds: Vec<ActorKindKey>,
 }
 
@@ -49,6 +51,7 @@ impl Packages {
             registry: KindRegistry::new(),
             abilities: BTreeMap::new(),
             kinds: BTreeMap::new(),
+            homes: Homes::default(),
             core_kinds: core
                 .kinds()
                 .iter()
@@ -56,6 +59,9 @@ impl Packages {
                 .collect(),
         };
         packages.take(core).map_err(CoreRefused::Package)?;
+        if let Some(missing) = Floor::homes().find(|fixed| !packages.homes.declares(fixed)) {
+            return Err(CoreRefused::FloorHomeMissing(missing));
+        }
         Ok(packages)
     }
 
@@ -63,7 +69,8 @@ impl Packages {
     ///
     /// # Errors
     /// [`PackageRefused`]: it is named `core` (the core comes only through [`Packages::start`]), a key is taken (the first package keeps it, so nothing can override a fixed ability), a
-    /// kind is outside the package's namespace, or a key does not match its object.
+    /// kind is outside the package's namespace, a key does not match its object, it declares a home that is not its
+    /// own module, or a home that is taken.
     pub fn add(&mut self, package: &dyn Package) -> Result<&mut Self, PackageRefused> {
         if package.name() == &PackageName::core() {
             return Err(PackageRefused::CoreTwice);
@@ -90,6 +97,7 @@ impl Packages {
             }
             new_abilities.insert(key.clone(), package.name().clone());
         }
+        let new_homes = self.homes.admit(package)?;
         let mut new_kinds = BTreeMap::new();
         for one in &kinds {
             let key = one.kind_key();
@@ -121,6 +129,7 @@ impl Packages {
         }
         self.abilities.extend(new_abilities);
         self.kinds.extend(new_kinds);
+        self.homes.extend(new_homes);
         Ok(())
     }
 
@@ -153,6 +162,10 @@ impl Packages {
                 continue;
             };
             let mut reasons = Vec::new();
+            // A kind lives only at a home that a loaded package declares (fail closed); the top kind has none.
+            if one.home().is_some_and(|home| !self.homes.declares(&home)) {
+                reasons.push(Refusal::NoHome);
+            }
             if !Floor::kept_by(one) {
                 reasons.push(Refusal::FixedNotCarried);
             }

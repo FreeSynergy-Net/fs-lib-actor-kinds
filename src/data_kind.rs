@@ -3,7 +3,7 @@
 //! Pattern: Registry entry - one object per `[[kind]]`; the difference to its parents is the data.
 
 use fs_kernel_actor_kinds::{
-    AbilitySays, ActorKind, ActorKindKey, As2Actor, Home, TextKey, TrackKey,
+    AbilitySays, ActorKind, ActorKindKey, As2Actor, HomeKey, TextKey, TrackKey,
 };
 use fs_kernel_registry::Keyed;
 use fs_types::contract_name::CheckedName;
@@ -14,7 +14,7 @@ pub(crate) struct DataKind {
     pub(crate) key: ActorKindKey,
     pub(crate) label: TextKey,
     pub(crate) extends: Vec<ActorKindKey>,
-    pub(crate) home: Option<Home>,
+    pub(crate) home: Option<HomeKey>,
     pub(crate) as2: Option<As2Actor>,
     pub(crate) says: Vec<AbilitySays>,
     pub(crate) tracks: Vec<TrackKey>,
@@ -39,8 +39,8 @@ impl ActorKind for DataKind {
         self.label.clone()
     }
 
-    fn home(&self) -> Option<Home> {
-        self.home
+    fn home(&self) -> Option<HomeKey> {
+        self.home.clone()
     }
 
     fn as2_type(&self) -> Option<As2Actor> {

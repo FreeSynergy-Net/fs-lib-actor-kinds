@@ -4,6 +4,17 @@
 # must keep them, or the host does not start.
 package = "core"
 
+# The homes of the base kinds: the owning modules. They are fixed by the floor (src/floor.rs): no other package may
+# declare them, and the core declares exactly these.
+[[home]]
+key = "person"
+
+[[home]]
+key = "group"
+
+[[home]]
+key = "workflow"
+
 [[ability]]
 key = "is-human"
 label = "ability.is-human"

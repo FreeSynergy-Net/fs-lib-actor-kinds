@@ -5,7 +5,7 @@
 
 use std::fmt;
 
-use fs_kernel_actor_kinds::{Ability, ActorKind, ActorKindKey};
+use fs_kernel_actor_kinds::{Ability, ActorKind, ActorKindKey, HomeKey};
 use fs_types::TypeProblem;
 use fs_types::contract_name::CheckedName;
 
@@ -68,6 +68,17 @@ impl fmt::Display for PackageName {
 pub trait Package: Send + Sync {
     /// The name; every kind of the package is `<name>.<something>`.
     fn name(&self) -> &PackageName;
+
+    /// The module this package stands for, as the sheets write its name: the only home it may declare. `None`: it
+    /// stands for no module and declares no home (the core is the exception, its homes are fixed by the floor).
+    fn module(&self) -> Option<HomeKey> {
+        None
+    }
+
+    /// The homes it declares: modules that own kinds. A kind's home must be declared by a loaded package.
+    fn homes(&self) -> Vec<HomeKey> {
+        Vec::new()
+    }
 
     /// The abilities it brings, made fresh.
     fn abilities(&self) -> Vec<Box<dyn Ability>>;

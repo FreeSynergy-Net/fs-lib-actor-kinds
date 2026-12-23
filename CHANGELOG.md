@@ -2,6 +2,11 @@
 
 Versions follow ADR 0064 (0.0.N). No tag is set by the work branch.
 
+## Unreleased
+
+- Contract `fs-kernel-actor-kinds` 0.9.0 (minimum): the closed `Home` enum is replaced by the checked key `HomeKey`; the data keys `home = "person"` parse into it. Breaking. AI-written (Claude Sonnet 5.5, c6).
+- Home rule (advisor rule, joint): a kind lives at a home that a loaded package declares (`[[home]]` in the package file), else `Refusal::NoHome`; a package declares only the home equal to its own module (`module = "..."` in the file; `Package::module`, `Package::homes` with defaults), the core declares exactly `person`, `group`, `workflow`, fixed in the floor (`CoreRefused::FloorHomeMissing`); a home is declared once (`PackageRefused::HomeTaken`); a foreign home is refused (`PackageRefused::HomeForeign`); a kind inherits the home of its parent. AI-written (Claude Sonnet 5.5, c6).
+
 ## 0.0.1 (unreleased)
 
 - `KindRegistry` builds `ResolvedKinds` from `ActorKind` objects; what cannot be built is listed with all its reasons.

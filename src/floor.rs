@@ -3,7 +3,7 @@
 //! Pattern: Specification - the security floor of the core package, held in code: stricter by data is allowed, weaker
 //! never.
 
-use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey, ResolvedKind};
+use fs_kernel_actor_kinds::{AbilityKey, ActorKindKey, HomeKey, ResolvedKind};
 use fs_kernel_decision::Answer;
 use fs_types::contract_name::CheckedName;
 
@@ -17,6 +17,16 @@ impl Floor {
         ("is-ai", "core.ai"),
         ("is-machine", "core.machine"),
     ];
+
+    /// The homes the core declares and no other package can: the owning modules of the base kinds.
+    const HOMES: [&'static str; 3] = ["person", "group", "workflow"];
+
+    /// Every home of the floor.
+    pub(crate) fn homes() -> impl Iterator<Item = HomeKey> {
+        Self::HOMES
+            .iter()
+            .map(|key| HomeKey::parse(key).expect("floor key"))
+    }
 
     /// Whether a change of kind may never alter `ability`.
     pub(crate) fn is_fixed(ability: &AbilityKey) -> bool {
