@@ -1,4 +1,4 @@
-//! CUT-actor-kinds section 10.4, rows 1, 6 and 7 (registry side): a machine is a run, a kind of its own below the top
+//! rows 1, 6 and 7 of the machine kinds (registry side): a machine is a run, a kind of its own below the top
 //! kind; it has exactly the machine abilities, and a new machine kind is data.
 
 mod core_sample;

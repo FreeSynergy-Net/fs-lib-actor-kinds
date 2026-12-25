@@ -1,4 +1,4 @@
-# The package `core`: the base kinds and abilities of FreeSynergy (CUT-actor-kinds, section 2).
+# The package `core`: the base kinds and abilities of FreeSynergy.
 # This is the shipped DEFAULT, data and not code. What it may never do is held in code (src/floor.rs): the
 # abilities is-human, is-ai and is-machine stay fixed whatever is written here, and the three kinds that carry them
 # must keep them, or the host does not start.
@@ -96,7 +96,7 @@ as2 = "Application"
 grant = ["is-ai", "holds-grants"]
 never = ["can-be-admin", "can-sign", "can-own", "acts-in-person"]
 
-# A machine is a RUN (CUT-actor-kinds section 10): it extends the top kind, not the person, and lives at the home of the
+# A machine is a RUN (see the rule below): it extends the top kind, not the person, and lives at the home of the
 # workflow module. It has no grants of its own and acts for its initiator, never in person.
 [[kind]]
 key = "core.machine"
@@ -129,7 +129,7 @@ key = "core.module-seat"
 label = "actor-kind.core.module-seat"
 extends = ["core.machine"]
 
-# A program or link connection that the system calls a bot: no attestation, the same never list as every machine.
+# A program or link that the system calls a bot: no attestation, the same never list as every machine.
 [[kind]]
 key = "core.bot-seat"
 label = "actor-kind.core.bot-seat"
