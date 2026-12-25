@@ -9,11 +9,13 @@ use fs_kernel_decision::Answer;
 use fs_kernel_types::contract_name::CheckedName;
 use fs_lib_actor_kinds::Packages;
 
-const MACHINE_KINDS: [&str; 4] = [
+const MACHINE_KINDS: [&str; 6] = [
     "core.machine",
     "core.workflow-run",
     "core.event-run",
     "core.build-run",
+    "core.module-seat",
+    "core.bot-seat",
 ];
 
 /// What a machine may never have.
@@ -105,10 +107,42 @@ fn an_unknown_kind_has_no_ability() {
     let built = built();
     for ability in ["is-machine", "can-log-in", "holds-grants"] {
         assert_ne!(
-            built.kinds().has(&k("core.module-seat"), &a(ability)),
+            built.kinds().has(&k("core.no-such-kind"), &a(ability)),
             Answer::Yes,
             "{ability}"
         );
     }
-    assert!(built.kinds().resolve(&k("core.module-seat")).is_none());
+    assert!(built.kinds().resolve(&k("core.no-such-kind")).is_none());
+}
+
+#[test]
+fn the_seat_kinds_are_machines_and_not_ai_and_keep_the_machine_never_list() {
+    let built = built();
+    assert!(built.refused().is_empty(), "{:?}", built.refused());
+    let directory = built.kinds();
+    for seat in ["core.module-seat", "core.bot-seat"] {
+        let kind = directory.resolve(&k(seat)).expect(seat);
+        assert!(kind.ancestors().contains(&k("core.machine")), "{seat}");
+        assert!(!kind.ancestors().contains(&k("core.ai")), "{seat}");
+        assert!(!kind.ancestors().contains(&k("core.person")), "{seat}");
+        assert_eq!(kind.home(), Some(workflow()), "{seat}");
+        assert_eq!(directory.has(&k(seat), &a("is-ai")), Answer::No, "{seat}");
+        for never in ["acts-in-person", "can-sign", "can-own", "can-be-admin"] {
+            assert_eq!(
+                directory.has(&k(seat), &a(never)),
+                Answer::No,
+                "{seat} {never}"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_shipped_core_data_passes_the_crates_own_checks() {
+    let host = Packages::start(&core()).expect("the shipped core stands");
+    let built = host.build().expect("built");
+    assert!(built.refused().is_empty(), "{:?}", built.refused());
+    for seat in ["core.module-seat", "core.bot-seat"] {
+        assert!(built.kinds().resolve(&k(seat)).is_some(), "{seat}");
+    }
 }

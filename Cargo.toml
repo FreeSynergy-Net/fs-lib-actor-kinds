@@ -1,7 +1,7 @@
 [package]
 name = "fs-lib-actor-kinds"
 description = "Builds the graph of actor kinds from ActorKind objects: parents merged once, contradictions and cycles refused. The directory of the contract. A plain library: no kind, no storage, no program"
-version = "0.0.1"
+version = "0.0.2"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 edition = "2024"
 license = "MIT OR Apache-2.0"
@@ -10,10 +10,10 @@ repository = "https://github.com/FreeSynergy-Net/fs-lib-actor-kinds"
 publish = ["freesynergy"]
 
 [dependencies]
-fs-kernel-actor-kinds = { version = "0.9.0", registry = "freesynergy" }
-fs-kernel-registry = { version = "0.9.0", registry = "freesynergy" }
+fs-kernel-actor-kinds = { version = "0.9.1", registry = "freesynergy" }
+fs-kernel-registry = { version = "0.8.7", registry = "freesynergy" }
 # `Answer`: whether a core kind keeps its fixed ability.
-fs-kernel-decision = { version = "0.9.0", registry = "freesynergy" }
+fs-kernel-decision = { version = "0.8.9", registry = "freesynergy" }
 # `CheckedName`: the text of a key.
 fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 # The package files are TOML (the Rust standard for external files).
@@ -21,5 +21,5 @@ serde = { version = "1.0.228", features = ["derive"] }
 toml = "1.2.3"
 
 [dev-dependencies]
-fs-kernel-actor-kinds = { version = "0.9.0", registry = "freesynergy", features = ["conformance"] }
+fs-kernel-actor-kinds = { version = "0.9.1", registry = "freesynergy", features = ["conformance"] }
 semver = "1.0.28"

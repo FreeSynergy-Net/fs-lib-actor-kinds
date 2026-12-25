@@ -204,7 +204,9 @@ fn a_core_that_lets_a_machine_act_in_person_stops_the_host() {
                     "core.machine",
                     "core.workflow-run",
                     "core.event-run",
-                    "core.build-run"
+                    "core.build-run",
+                    "core.module-seat",
+                    "core.bot-seat"
                 ]
                 .iter()
                 .any(|one| &k(one) == refused.kind())

@@ -75,7 +75,7 @@ fn core_has_the_kinds_of_the_cut_with_home_and_as2_type() {
         );
     }
     assert!(directory.resolve(&ActorKindKey::top()).is_some());
-    assert_eq!(directory.graph().nodes.len(), 11);
+    assert_eq!(directory.graph().nodes.len(), 13);
 }
 
 #[test]

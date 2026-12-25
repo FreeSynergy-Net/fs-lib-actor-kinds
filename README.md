@@ -19,7 +19,7 @@ A kind (a human, an AI, a group, a legal form) says only how it differs from the
 
 - Nothing keeps actors or changes them; this only answers.
 - The base kinds and the legal forms of any country.
-- Nothing is published; no version is tagged.
+- Nothing is published; no version is tagged. Version 0.0.2 is the last release; the content moves at the ReleasedKinds switch.
 
 ## Written with an AI
 

@@ -22,7 +22,7 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] `check` job is red until `fs-kernel-actor-kinds` 0.8.6 (and `fs-kernel-registry`, `fs-kernel-decision` 0.8.6) are in the index; the repin commit is built against a local patch only.
 - [x] 23.12. Machine kinds (CUT-actor-kinds section 10): `core.machine` extends only `core.actor` (home `workflow`, the Never abilities), kinds `core.workflow-run`, `core.event-run`, `core.build-run` added as data; `core.module-seat` split off below · done in c6-n2
 
-- [ ] 23.12. Kind `core.module-seat` (CUT-actor-kinds section 10.3, machine kind naming the caller of a module): its home is NOT decided (C2 leans `packages` or `starter`; the home must be a module that a loaded package declares). Add the kind and the home declaration when decided · open
+- [x] Kinds `core.module-seat` and `core.bot-seat` added as data, extending `core.machine` (home inherited: `workflow`) · done in 0.0.2
 
 ## Cards from the old central list (audit 23.12.2026; triage by the owner)
 

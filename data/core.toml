@@ -122,6 +122,19 @@ key = "core.build-run"
 label = "actor-kind.core.build-run"
 extends = ["core.machine"]
 
+# The standing of a module's seat, or of a neighbour module's read link: it never acts in person, holds no grants of its
+# own and is never an admin (the never list of core.machine, inherited). The home is inherited too.
+[[kind]]
+key = "core.module-seat"
+label = "actor-kind.core.module-seat"
+extends = ["core.machine"]
+
+# A program or link connection that the system calls a bot: no attestation, the same never list as every machine.
+[[kind]]
+key = "core.bot-seat"
+label = "actor-kind.core.bot-seat"
+extends = ["core.machine"]
+
 [[kind]]
 key = "core.profile"
 label = "actor-kind.core.profile"
