@@ -9,6 +9,7 @@ This is the LAST release of this repository: the data and the code move into the
 - Built against the registry contract `fs-kernel-actor-kinds` 0.9.1 (`HomeKey`; `fs-kernel-registry` 0.8.7, `fs-kernel-decision` 0.8.9); tests ported. AI-written (Claude Sonnet 5.5).
 - Two kinds as data: `core.module-seat` (the standing of a module's seat or of a neighbour module's read link) and `core.bot-seat` (a program or link connection the system calls a bot, no attestation). Both extend `core.machine`: they are not AI, never act in person, hold no grants of their own, are never admin (the never list is inherited; the home `workflow` too).
 - The home rule and the review fixes below, and the machine kinds as data, are part of this release.
+- The minimum Rust version (`rust-version`) is 1.95, the floor of the release tool (`data/msrv.toml`).
 
 - Review fixes of the home rule (AI-written, Claude Sonnet 5.5): the home a package may declare is its own NAME, and the name is the INSTALLED identity: `DataPackage::parse(installed, text)` replaces `from_toml` and refuses a file that names another package (`PackageRefused::NameMismatch`); the `module` key and `Package::module` are gone; a package name is taken once (`PackageRefused::PackageTaken`). A kind with homed parents lives where one of them lives (`Refusal::HomeOverridesParent`); a kind without one may name only its package's own home (`Refusal::HomeNotOwn`). Changed (behaviour). The dependency `fs-types` is replaced by `fs-kernel-types` 0.2.5 (one generation).
 
